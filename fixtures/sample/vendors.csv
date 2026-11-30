@@ -1,0 +1,10 @@
+vendor_name,trade,phone,email,cities_served,insurance_expiration_date
+Test Blue Pipe Plumbing Inc.,Plumbing,(949) 555-0101,Office@bluepipe.example,"Irvine; Newport Beach",2027-03-31
+TEST BLUE PIPE PLUMBING,plumbing,949.555.0101,,Mission Viejo,03/31/2027
+Test Blue Pipe Electric,Electrical,949-555-0188,hello@bluepipeelectric.example,"Irvine, Newport Beach",2027-01-15
+Test Gatekeepers LLC,Gate & Access Control,714-555-0110,gates@gk.example,"Irvine | Newport Beach",11/1/2026
+Test Summit Roofing,Roofing,714-555-0120,roof@summit.example,All Orange County,2026-09-30
+Test Peak Roofing Co,roofing,714-555-0121,,Irvine,
+Test Lumen Electric,Lighting,714-555-0130,l@lumen.example,Mission Viejo,"Jun 30, 2027"
+Test Lift Works,Elevator,714-555-0140,lift@lw.example,Newport Beach,2027-05-01
+Test Clear Pool Care,Pool Service,714-555-0150,p@cpc.example,"Irvine; Mission Viejo",2027-02-28

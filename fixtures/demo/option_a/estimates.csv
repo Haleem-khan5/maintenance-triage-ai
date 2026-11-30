@@ -1,0 +1,8 @@
+estimate_id,request_id,vendor_name,estimate_amount,estimate_date,description
+DE-1,DEMO-001,Demo Gatekeepers,"$450.00",2026-10-02,Replace pool gate latch
+DE-2,DEMO-007,Demo Summit Roofing,"3,800",10/09/2026,Replace shingles
+DE-3,DEMO-025,Demo Crown Roofing,7200 USD,2026-10-21,Emergency roof leak repair
+DE-4,DEMO-009,Demo Lumen Electric,TBD,,Replace fixture
+DE-5,DEMO-023,Demo Evergreen Landscaping,600,"Oct 19, 2026",Remove branch
+DE-6,DEMO-030,Demo Ironline Fencing,"$4,350",2026-10-27,Rebuild fence section
+DE-7,DEMO-016,Demo Handy Helpers,900,2026-10-14,Fix handrail
