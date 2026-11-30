@@ -1,0 +1,17 @@
+vendor_name,trade,phone,email,cities_served,insurance_expiration_date
+Demo BluePipe Plumbing Inc.,Plumbing,(949) 555-0101,office@bluepipe.example,"Irvine; Newport Beach; Tustin",2027-03-31
+DEMO BLUEPIPE PLUMBING,plumbing,949.555.0101,,Mission Viejo,03/31/2027
+Demo BluePipe Electric,Electrical,949-555-0188,hello@bluepipeelectric.example,"Irvine, Newport Beach, Orange",2027-01-15
+Demo Gatekeepers LLC,Gate & Access Control,714-555-0110,gates@gatekeepers.example,"Irvine | Newport Beach | Mission Viejo | Tustin | Huntington Beach | Orange",11/1/2026
+Demo Summit Roofing,Roofing,714-555-0120,roof@summit.example,All Orange County,2026-09-30
+Demo Peak Roofing Co,roofing,714-555-0121,,"Irvine; Tustin",
+Demo Crown Roofing,Roofing,714-555-0122,info@crown.example,"Mission Viejo; Newport Beach; Huntington Beach",2027-06-30
+Demo Lumen Electric,Lighting,714-555-0130,service@lumen.example,"Mission Viejo; Tustin; Huntington Beach","Jun 30, 2027"
+Demo Lift Works,Elevator,714-555-0140,dispatch@liftworks.example,"Newport Beach; Irvine",2027-05-01
+Demo Clear Pool Care,Pool Service,714-555-0150,care@clearpool.example,"Irvine; Mission Viejo; Orange",2027-02-28
+Demo Evergreen Landscaping,Landscaping,714-555-0160,crew@evergreen.example,All Orange County,2027-04-30
+Demo Ironline Fencing,Fencing,714-555-0170,quotes@ironline.example,"Orange; Tustin",2027-08-15
+Demo Sentinel Fire Protection,Fire & Life Safety,714-555-0180,fire@sentinel.example,All Orange County,2027-09-01
+Demo SmoothTop Paving,Asphalt / Paving,714-555-0190,pave@smoothtop.example,"Irvine; Orange",2027-01-31
+Demo SmoothTop Paving Inc,paving,714-555-0190,,"Irvine; Orange",2026-08-31
+Demo Pestaway,Pest Control,714-555-0195,hi@pestaway.example,"Huntington Beach; Orange",N/A

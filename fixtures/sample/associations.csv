@@ -1,0 +1,4 @@
+association_code,association_name,city,unit_count,streets,manager_approval_limit
+SAMP1,Sample Oak Ridge HOA,Irvine,120,Willow Bend Ln; Quail Hollow Dr,"$2,500"
+SAMP2,Sample Harbor Point HOA,NEWPORT BCH,64,Anchor Way; Keel Ct,5000
+SAMP3,Sample Canyon Walk HOA,mission viejo,,Sagebrush Rd,
