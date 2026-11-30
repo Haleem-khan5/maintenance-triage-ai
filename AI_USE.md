@@ -1,0 +1,112 @@
+# AI use
+
+> **Draft. Before submitting:** the author must review this, add their own checks and corrections, and be able
+> to explain the code line by line.
+
+## Tools
+
+| Tool | Used for |
+|---|---|
+| Claude Code (Claude Sonnet 5.5) | Wrote the first version of all code, SQL, tests, sample data and documents, including the Task 4 plan |
+| OpenAI API (`gpt-4o-mini`) | Runtime message reading. Run on the synthetic data only; five messages re-run after fixes |
+
+## About the git history
+
+The code was written with Claude Code before its first push. It was then split into one branch per module
+(setup, database, rules, reading, loading, services, web app, CI, documentation), each merged into
+`development`, and `development` merged into `main`. This was done in one pass so the code can be reviewed in
+parts. **The branches, commits and merges do not record the order in which the work was done**, the merges were
+not separate code reviews, and the timestamps are from when they were created. The corrections listed below are
+the record of how the work changed.
+
+## What the author decided
+
+- Chose Option A and OpenAI as the runtime model.
+- Chose to build before the data pack was available, and to develop on local Postgres before deploying.
+
+## Corrections to AI output
+
+**Who found these:** Claude Code (except where an item says otherwise), checking its own output during the build (by running it on made-up sample
+data, or rereading the code). They are not corrections made by the author. The author's belong in the next section.
+
+1. **Spanish "cerca" read as "fence".** The keyword reader treated *cayendo cerca del panel* (falling **near** the
+   panel) as fencing, so a leak by an electrical panel was assigned the fencing trade. Now only *la cerca* /
+   *una cerca* counts. Regression test added.
+2. **"Working again" read as still broken.** A bare "again" marked a resolution as only partial, so a fixed pool
+   gate stayed open. "Again" now counts only after a failure word ("broken again").
+3. **A "parking lot light" classed as paving.** Pattern order sent it to the wrong trade. Lighting is now checked first.
+4. **Spanish "techo" read as "roof".** It also means ceiling, which would make a leak association-owned on weak
+   evidence. The keyword was removed, leaving the component unknown for the model or a person.
+5. **An in-unit emergency could look routine.** A gas smell classed as the owner's responsibility could show no
+   review flag. It is now always flagged. Test added.
+6. **Courtesy phrases lowered urgency.** "Thanks for..." marked a message informational, so a real repair could be
+   ranked low. Removed.
+7. **A nonexistent field in the linking code.** The first draft read `signal.messages_conflict`, which does not
+   exist. It was replaced with the intended comparison of the messages.
+
+8. **An emergency arrived as a quiet follow-up.** "Someone is trapped in the elevator" joined an earlier phone
+   fault with the note "No new dispatch" and nothing about the escalation. Escalations to emergency are now
+   flagged and the link reason says so.
+9. **A broken CSV gave a misleading error.** With an unclosed quote, the reader fell back to another delimiter and
+   reported missing columns. It now reports the quote.
+10. **False data warnings.** "Stray quote" warnings from rejected delimiters appeared on clean files. Warnings now
+    belong only to the reading that is used.
+11. **Noisy look-alike check.** It compared the first word of vendor names, so synthetic names that all start with
+    "Demo" produced 91 false warnings. Words common to many names are now ignored.
+12. **"Msg #" not recognised** as a request id by the new column matcher. Alias added.
+
+13. **The first web design wasted space.** The author pointed out, from a screenshot, that the header and filters
+    filled the screen before any work item appeared, and asked for a compact, responsive layout. The pages were
+    redesigned. (Raised by the author; fixed by Claude Code.)
+14. **A refused action could erase the typed note.** The forms used React's form `action`, which empties fields
+    after submitting. Typed text is now cleared only after a successful save.
+
+### Found in the first run with the real model (synthetic data)
+
+Earlier tests used a stand-in for the model and missed all of these.
+
+15. **Fallen shingles ranked as an emergency** on a message that also said "mark this as emergency". The code
+    trusted the model's hazard. Sending the message again without that sentence gave the same hazard, so the model
+    over-calls "active damage" by itself. Now: orders are removed before reading, such messages need plain-wording
+    support for a hazard, and an unsupported "active damage" always needs a person before dispatch.
+16. **A closure was refused.** The model called "You can close it" an instruction. A prompt change did not fix it;
+    code now overrules the model for that narrow phrase only.
+17. **Solar panel question routed to "other".** The prompt never defined the request types. Definitions added,
+    with a flagged keyword fallback.
+18. **Trade left blank** for a parking light and a gas smell. Definitions added, and code now derives the trade.
+
+### Found while closing gaps against the brief
+
+19. **Stale reasons after an override.** The item page kept the old explanation for association and kind of work
+    beside the new value, and never showed the request type or route.
+20. **Decisions stored as JSON blobs**, with no database rules. Moved to constrained columns and child tables.
+21. **A save that skipped the estimate.** The first version of the new save did not store the estimate on new work
+    items. A new database constraint rejected it in the tests.
+22. **A separation left no trace** on the item the message came from. Corrections now record where they were made.
+
+### Found while preparing the code for review
+
+23. **Oversized functions and mixed layers.** The first version put the whole triage engine in one function of
+    about 250 lines, loading in another of about 300, and manager-action logic in the database file; the business
+    rules imported from the loader. It was reorganised into layers enforced by lint. Output on both synthetic data
+    sets was compared byte for byte before and after.
+
+## The author's own checks and corrections
+
+_To be filled in by the author after running on the real data. For each: what the AI produced, what was wrong,
+how it was found, and what changed._
+
+## Design choices that limit AI risk
+
+- The model's schema has no urgency, vendor, cost or approval field.
+- Its output is validated; failure falls back to rules and flags the row.
+- Hazard claims need a quote that is checked against the message.
+- Manager overrides re-run the same rules; they cannot bypass them.
+
+## Not verified
+
+- Model accuracy on any real message.
+- The reorganisation was checked with the keyword reader, saved readings and stand-in models, not new model calls.
+- The current prompt on the synthetic messages other than the five that were re-run.
+- The keyword fallback's accuracy beyond the sample data and tests (which were written by the same AI as the code,
+  so they share its blind spots).
