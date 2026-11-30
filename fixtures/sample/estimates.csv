@@ -1,0 +1,5 @@
+estimate_id,request_id,vendor_name,estimate_amount,estimate_date,description
+SE-1,S-01,Test Gatekeepers,"$450.00",2026-10-04,Replace latch
+SE-2,S-07,Test Summit Roofing,"3,800",10/10/2026,Shingle repair
+SE-3,S-05,Test Blue Pipe Plumbing,6200,2026-10-07,Leak repair
+SE-4,S-09,Test Lumen Electric,TBD,,Fixture replacement

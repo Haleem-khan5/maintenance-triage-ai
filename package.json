@@ -1,0 +1,60 @@
+{
+  "name": "maintenance-triage-ai",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "ingest": "tsx scripts/ingest.ts",
+    "triage": "tsx scripts/triage.ts",
+    "pipeline": "npm run db:migrate && npm run ingest && npm run data-report && npm run triage",
+    "data-report": "tsx scripts/data-report.ts",
+    "db:local": "bash scripts/local-db.sh start",
+    "db:local:stop": "bash scripts/local-db.sh stop",
+    "db:reset": "tsx scripts/db-reset.ts",
+    "demo": "bash scripts/demo.sh",
+    "demo:app": "bash scripts/local-db.sh start && DATABASE_URL=postgres://postgres@127.0.0.1:54329/hoa_demo next dev -H 127.0.0.1 -p 3107",
+    "test:all": "bash scripts/local-db.sh start && TEST_DATABASE_URL=postgres://postgres@127.0.0.1:54329/hoa_test vitest run",
+    "app": "bash scripts/app.sh",
+    "rebuild": "tsx scripts/rebuild.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "deploy:check": "tsx scripts/deploy-check.ts"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.20",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.12",
+    "write-excel-file": "^4.1.1"
+  },
+  "description": "HOA maintenance request triage: ingestion pipeline, rule engine and manager work queue."
+}

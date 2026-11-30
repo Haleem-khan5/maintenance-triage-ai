@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.DS_Store
+.claude/
+.localdb/
+
+# Personal git workflow helpers: used locally, not part of the project.
+git-scripts/
+
+# Case-study data files: not published. Remove these lines only with permission.
+data/*
+!data/.gitkeep

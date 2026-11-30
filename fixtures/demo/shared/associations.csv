@@ -1,0 +1,7 @@
+association_code,association_name,city,unit_count,streets,manager_approval_limit
+DEMO1,Demo Willow Ridge HOA,Irvine,142,Willow Bend Ln; Quail Hollow Dr,"$2,500"
+DEMO2,Demo Harbor Point HOA,NEWPORT BCH,86,Anchor Way; Keel Ct,5000
+DEMO3,Demo Canyon Walk HOA,mission viejo,210,Sagebrush Rd; Juniper Pl,"$3,000.00"
+DEMO4,Demo Orchard Court HOA,"Tustin, CA",58,Orchard Ct; Pippin Ln,
+DEMO5,Demo Seaglass HOA,Huntington Beach,,Seaglass Ave,1.5k
+DEMO6,Demo Hillcrest HOA,Orange,97,Hillcrest Ter; Vista Del Cerro,$4000
