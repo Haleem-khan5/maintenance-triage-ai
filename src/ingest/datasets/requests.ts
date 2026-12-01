@@ -12,6 +12,8 @@ export type RequestRecord = {
   /** Local wall-clock time, with an offset only when the file gave one. */
   receivedLocal: string | null;
   hasOffset: boolean;
+  /** Set when the received time had to be interpreted; a person should confirm it. */
+  receivedNote: string | null;
   channel: string | null;
   name: string | null;
   email: string | null;
@@ -61,12 +63,13 @@ function parseRow(row: MappedRow, context: Context): RequestRecord {
   const when = parseReceived(row, context);
   const sender = parseSender(row, context);
   const { code, codeRaw } = parseAssociationCode(row, context);
-  const address = parseStreetAddress(row, context);
+  const address = parseStreetAddress(row, context, code);
   return {
     id,
     sourceRow: row.sourceRow,
     receivedLocal: when ? `${when.date} ${when.time ?? "00:00"}${when.offset ?? ""}` : null,
     hasOffset: Boolean(when?.offset),
+    receivedNote: when?.note ?? null,
     channel:
       cleanText(row.get("channel"))
         ?.toLowerCase()
@@ -106,10 +109,26 @@ function parseId(row: MappedRow, { file, log }: Context): string {
   return id;
 }
 
-function parseReceived(row: MappedRow, { file, log }: Context): ParsedDateTime | null {
-  const when = log.clean(file, row, "received", parseDateTime);
+type Received = ParsedDateTime & { note: string | null };
+
+function parseReceived(row: MappedRow, { file, log }: Context): Received | null {
+  let when = log.clean(file, row, "received", parseDateTime);
   const raw = row.get("received") ?? "";
   const cell = { file, row: row.sourceRow, field: "received", raw };
+  let note: string | null = null;
+
+  // A message cannot arrive after the day the backlog is processed. If only the day-first reading is
+  // possible, use it, and have a person confirm.
+  const swapped = when && when.date > AS_OF ? readDayFirst(raw) : null;
+  if (swapped && swapped.date <= AS_OF) {
+    note = `"${raw}" was read as ${swapped.date} (day/month), because month/day would be after ${AS_OF}.`;
+    log.add({
+      ...cell,
+      problem: "month/day reading is after the processing date",
+      resolution: `read as ${swapped.date}; flagged`,
+    });
+    when = swapped;
+  }
   if (when && when.date > AS_OF) {
     const resolution = "kept; the row is flagged for human review";
     log.add({ ...cell, problem: `received after the processing date ${AS_OF}`, resolution });
@@ -117,7 +136,12 @@ function parseReceived(row: MappedRow, { file, log }: Context): ParsedDateTime |
   if (!when)
     log.missing(file, row.sourceRow, "received_at", "kept NULL; ordered last and flagged", row.get("received"));
   else if (!when.time) log.add({ ...cell, problem: "date has no time", resolution: "stored as midnight Pacific time" });
-  return when;
+  return when ? { ...when, note } : null;
+}
+
+function readDayFirst(raw: string): ParsedDateTime | null {
+  const match = raw.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(.*)$/);
+  return match ? parseDateTime(`${match[2]}/${match[1]}/${match[3]}${match[4]}`).value : null;
 }
 
 function parseSender(row: MappedRow, { file, log }: Context) {
@@ -140,11 +164,18 @@ function parseSender(row: MappedRow, { file, log }: Context) {
   return { name, email, phone };
 }
 
+/** "mc-6", "MC 06" and "MC-06" are the same code: letters, then a number without leading zeros. */
+const comparableCode = (code: string) =>
+  code
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .replace(/(?<=\D)0+(?=\d)/, "");
+
 function parseAssociationCode(row: MappedRow, { file, log, associations }: Context) {
   const codeRaw = cleanText(row.get("association"));
-  const compact = codeRaw?.toUpperCase().replace(/\s+/g, "");
+  const wanted = codeRaw ? comparableCode(codeRaw) : null;
   const match =
-    associations.find((a) => a.code === compact) ??
+    associations.find((a) => comparableCode(a.code) === wanted) ??
     associations.find((a) => a.name.toLowerCase() === codeRaw?.toLowerCase());
   const code = match?.code ?? null;
   const cell = { file, row: row.sourceRow, field: "association_code", raw: codeRaw ?? "" };
@@ -160,12 +191,24 @@ function parseAssociationCode(row: MappedRow, { file, log, associations }: Conte
   return { code, codeRaw };
 }
 
-function parseStreetAddress(row: MappedRow, { file, log, associations }: Context): string | null {
+function parseStreetAddress(row: MappedRow, { file, log, associations }: Context, code: string | null): string | null {
   const address = cleanText(row.get("address"));
   const streets = associations.flatMap((a) => a.streets);
+  const street = address ? parseAddress(address, streets).street : null;
+  const owners = street ? associations.filter((a) => a.streets.includes(street)).map((a) => a.code) : [];
+  if (code && owners.length && !owners.includes(code)) {
+    log.add({
+      file,
+      row: row.sourceRow,
+      field: "address",
+      raw: address!,
+      problem: `address is in ${owners.join("/")} but the record says ${code}`,
+      resolution: "both kept; flagged for a person, with no vendor or approval until confirmed",
+    });
+  }
   if (!address) {
     log.missing(file, row.sourceRow, "address", "kept NULL");
-  } else if (!parseAddress(address, streets).street) {
+  } else if (!street) {
     log.add({
       file,
       row: row.sourceRow,

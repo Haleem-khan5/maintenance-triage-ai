@@ -83,10 +83,12 @@ async function saveRequests(c: pg.PoolClient, requests: RequestRecord[]) {
     // The only interpolated text is one of two fixed SQL fragments.
     const received = r.hasOffset ? "$3::timestamptz" : `($3::timestamp at time zone '${TIMEZONE}')`;
     await c.query(
-      `insert into requests values ($1,$2,${received},$4,$5,$6,$7,$8,$9,$10,$11,$12)
+      `insert into requests (id, source_row, received_at, channel, sender_name, sender_email, sender_phone,
+         association_code, association_code_raw, address, message, raw, received_note)
+       values ($1,$2,${received},$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
        on conflict (id) do update set source_row=$2, received_at=excluded.received_at, channel=$4, sender_name=$5,
          sender_email=$6, sender_phone=$7, association_code=$8, association_code_raw=$9, address=$10,
-         message=$11, raw=$12`,
+         message=$11, raw=$12, received_note=$13`,
       [
         r.id,
         r.sourceRow,
@@ -100,6 +102,7 @@ async function saveRequests(c: pg.PoolClient, requests: RequestRecord[]) {
         r.address,
         r.message,
         r.raw,
+        r.receivedNote,
       ],
     );
   }

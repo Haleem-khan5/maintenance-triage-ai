@@ -25,7 +25,8 @@ export class WorkItemBoard {
     const routedElsewhere = a.type !== "maintenance" && a.type !== "other";
     if (a.resolved && !routedElsewhere) return this.placeResolution(a);
     if (a.type === "maintenance" || (a.type === "other" && a.reading.refers_to_earlier)) return this.placeReport(a);
-    if (a.flags.length) {
+    // "Other" is never dropped: someone has to look at a message nothing else claimed.
+    if (a.flags.length || a.type === "other") {
       return this.openNew(a, "routing_review", `Routed to ${ROUTES[a.type]}; needs a person because of review flags.`);
     }
     return { item: null, linkType: "none", linkReason: "Routed elsewhere; no work item." };

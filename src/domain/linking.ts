@@ -1,5 +1,5 @@
 /** Decides which open work item, if any, a new message belongs to. */
-import { fold } from "./text";
+import { fold, isDeskSender } from "./text";
 import { SHARED_SINGLETONS, type Category, type Component } from "./taxonomy";
 import type { ParsedAddress } from "./values";
 
@@ -28,8 +28,8 @@ export type OpenItem = {
   closed: boolean;
 };
 
-const GENERIC_SENDERS =
-  /^(front ?desk|office|reception|staff|resident|homeowner|owner|tenant|unknown|anonymous|management)$/;
+const GENERIC_SENDERS = /^(resident|homeowner|owner|tenant|unknown|anonymous|management)$/;
+const identified = (component: Component): Component => (component === "common_area" ? "unknown" : component);
 
 export function senderKeys(s: { name: string | null; email: string | null; phone: string | null }): string[] {
   const name = s.name?.toLowerCase().trim();
@@ -37,7 +37,7 @@ export function senderKeys(s: { name: string | null; email: string | null; phone
     s.email ? `e:${s.email}` : null,
     s.phone ? `p:${s.phone}` : null,
     // A bare first name is too common to identify a person.
-    name && name.includes(" ") && !GENERIC_SENDERS.test(name) ? `n:${name}` : null,
+    name && name.includes(" ") && !GENERIC_SENDERS.test(name) && !isDeskSender(name) ? `n:${name}` : null,
   ].filter((k): k is string => k !== null);
 }
 
@@ -71,11 +71,12 @@ export function findMatches(signal: Signal, items: OpenItem[]): Matches {
 
     const sender = signal.senders.some((k) => item.senders.includes(k));
     const address = sameAddress(signal.address, item.address);
-    const sameComponent = signal.component !== "unknown" && signal.component === item.component;
-    const componentClash = signal.component !== "unknown" && item.component !== "unknown" && !sameComponent;
+    // "Somewhere shared" does not say what failed, so it can neither match nor contradict.
+    const [mine, theirs] = [identified(signal.component), identified(item.component)];
+    const sameComponent = mine !== "unknown" && mine === theirs;
+    const componentClash = mine !== "unknown" && theirs !== "unknown" && !sameComponent;
     const sameCategory = signal.category !== "unknown" && signal.category === item.category;
-    const vague =
-      signal.component === "unknown" && (signal.category === "unknown" || item.category === "unknown" || sameCategory);
+    const vague = mine === "unknown" && (signal.category === "unknown" || item.category === "unknown" || sameCategory);
     if (item.messages.some((m) => specifiersConflict(m, signal.message))) continue;
 
     const differentAddress = !address && signal.address.number !== null && item.address.number !== null;

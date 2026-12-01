@@ -58,6 +58,9 @@ export function responsibilityFor(
   component: Component,
   location: "common_area" | "inside_unit" | "unclear",
 ): { value: Responsibility; reason: string } {
+  if (component === "common_area" && location === "inside_unit") {
+    return { value: "unclear", reason: "The message places this both inside a unit and in a shared area." };
+  }
   if ((ASSOCIATION_COMPONENTS as readonly string[]).includes(component)) {
     return { value: "association", reason: `${label(component)} is a common-area item the association maintains.` };
   }
@@ -68,6 +71,10 @@ export function responsibilityFor(
           value: "unclear",
           reason: `${label(component)} is usually the owner's, but the message does not place it inside a unit.`,
         };
+  }
+  // The brief's list of what the association maintains is about common areas, wherever the exact part is unnamed.
+  if (component === "unknown" && location === "common_area") {
+    return { value: "association", reason: "The message places the problem in a shared area." };
   }
   return { value: "unclear", reason: "The message does not identify what failed, so ownership cannot be decided." };
 }

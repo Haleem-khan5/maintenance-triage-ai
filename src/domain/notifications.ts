@@ -1,5 +1,6 @@
 /** Who should be told what, given the current decisions. */
 import type { Analysis } from "./extraction";
+import { isDeskSender } from "./text";
 import { ownerReply } from "./owner-reply";
 import type { WorkItemDecision, WorkItemFacts } from "./work-item";
 
@@ -22,8 +23,6 @@ export type WantedNotification = {
   body: string;
 };
 
-const FRONT_DESK = /^(front ?desk|office|reception|staff)$/i;
-
 /** One reply per owner item and one manager notice per maintenance emergency. */
 export function wantedNotifications(sources: NotificationSource[]): WantedNotification[] {
   return sources.flatMap((source) => {
@@ -36,7 +35,7 @@ export function wantedNotifications(sources: NotificationSource[]): WantedNotifi
 
 function replyToOwner(source: NotificationSource): WantedNotification {
   // A front-desk note relays someone else's call, so the desk is not the owner.
-  const relayed = FRONT_DESK.test(source.senderName ?? "");
+  const relayed = isDeskSender(source.senderName);
   const hazards = (source.analysis?.hazards ?? []).map((h) => h.type);
   const greeting = { senderName: relayed ? null : source.senderName };
   return {

@@ -28,7 +28,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
-    "deploy:check": "tsx scripts/deploy-check.ts"
+    "deploy:check": "tsx scripts/deploy-check.ts",
+    "app:real": "bash scripts/app.sh --real"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

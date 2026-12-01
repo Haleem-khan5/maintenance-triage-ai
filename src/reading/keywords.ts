@@ -76,6 +76,7 @@ const HAZARD_PATTERNS: Record<Hazard, RegExp[]> = {
   life_safety_system_fault: [
     /\b(fire\s+(alarm|sprinkler|panel|extinguisher|door)|smoke detector|exit sign|emergency light\w*|elevator (alarm|phone|emergency phone))\b[^.!?]{0,60}\b(beeping|chirping|fault|trouble|broken|out|not working|damaged|missing|off|error|disabled)\b/,
   ],
+  exposed_wiring: [/\b(wires?|wiring|cables?)\s+(are\s+|is\s+)?exposed\b/, /\bexposed\s+(wires?|wiring|cables?)\b/],
 };
 
 const COMPONENT_PATTERNS: [Component, RegExp][] = [
@@ -112,6 +113,11 @@ const COMPONENT_PATTERNS: [Component, RegExp][] = [
   ],
   ["exterior_wall", /\b(exterior|outside|stucco|siding)\b/],
   ["shared_system", /\b(fire alarm|fire sprinkler|intercom|mailboxes|boiler)\b/],
+  // Last, so that anything more specific wins.
+  [
+    "common_area",
+    /\b(common area|trash (enclosure|room)|bbq|barbecue|mailbox kiosk|clubhouse|handrail|stairs|walkway|hallway|sidewalk|laundry (room|area)|area comun|pasillo|lavanderia)\b/,
+  ],
 ];
 
 const HAZARD_TRADE: Partial<Record<Hazard, Trade>> = {
@@ -166,12 +172,6 @@ export const withoutInstructions = (message: string) =>
     .join(" ")
     .trim();
 
-/** "It's fixed, you can close it" is a sender closing their own report, not an attempt to give orders. */
-export const asksToCloseOwnReport = (message: string) =>
-  /\b(you (can|may) (now )?|please |feel free to )(close|cancel) (it|this|that|my (ticket|request|report)|the (ticket|request|report))(?![^.!?]*\b(all|every|other))\b/.test(
-    fold(message),
-  );
-
 const RESOLVED = [
   /\b(fixed|resolved|solved|taken care of|working (again|now|fine)|stopped leaking|no longer (leaking|an issue|a problem|broken)|you can (close|cancel)|please (close|cancel)|never ?mind|all good now|ya (esta|quedo) (arreglad\w|resuelt\w)|ya funciona)\b/,
 ];
@@ -204,7 +204,8 @@ export function readWithRules(message: string): Extraction {
   if (hazards.some((h) => h.type === "gas")) category = "plumbing";
   else if (category === "unknown") category = hazards.map((h) => HAZARD_TRADE[h.type]).find(Boolean) ?? "unknown";
   if (/\bfire (alarm|sprinkler|extinguisher)\b|\bsmoke detector\b/.test(text)) category = "fire_safety";
-  else if (/\b(termites?|rodents?|rats|cockroach\w*|bees|wasps)\b/.test(text)) category = "pest_control";
+  else if (/\b(termites?|rodents?|rats|cockroach\w*|bees|wasps?)\b/.test(text)) category = "pest_control";
+  else if (category === "unknown" && /\b(handrail|railing)\b/.test(text)) category = "handyman";
 
   const routed = TYPE_PATTERNS.find(([, re]) => re.test(text))?.[0];
   const isMaintenance =
