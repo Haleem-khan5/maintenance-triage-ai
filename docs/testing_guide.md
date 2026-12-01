@@ -47,6 +47,4 @@ JSON (remove the original, or the load reports two candidates); delete a require
 
 ## Known weak spots without an OpenAI key
 
-The keyword reader is only a fallback. On this data, for example, it cannot tell that the Spanish ceiling leak
-(`DEMO-005`) is from a common hallway, so responsibility stays unclear, and it assigns no trade to the broken
-handrail (`DEMO-016`). Both go to a person. How the model reads them has not been tested.
+The keyword reader is only a fallback and reads much less well than the model. Every row it reads is flagged.

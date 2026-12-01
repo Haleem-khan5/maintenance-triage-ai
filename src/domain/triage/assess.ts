@@ -101,6 +101,7 @@ function initialFlags(
   if (request.receivedAt && request.receivedAt >= END_OF_AS_OF) {
     flags.push({ code: "received_after_as_of", message: "Received after the processing date; check the date." });
   }
+  if (request.receivedNote) flags.push({ code: "received_time_interpreted", message: request.receivedNote });
   if (!request.receivedAt) {
     flags.push({ code: "no_received_time", message: "Received time unknown; linking order may be wrong." });
   }

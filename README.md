@@ -5,11 +5,12 @@ work queue, processed as of **2026-11-01**, with a web app for the property mana
 
 Live app: not deployed yet
 
-> **Status.** The official data pack has not been received yet. Everything here is built and tested on
-> **synthetic data** shaped like the brief (`fixtures/demo/`: 6 associations, 16 vendor rows, 36 requests,
-> 7 estimates). Results from it say nothing about accuracy on the real files, so there is no `triage_output.csv`
-> yet. `gpt-4o-mini` has been run on the synthetic data; after fixing five wrong readings, only those five
-> messages were sent again.
+> **Status.** Run on the official Option A files (`shared/` and the Option A folder; Option B is not used and its
+> folder is skipped). The raw files were not edited. The result is [`triage_output.csv`](triage_output.csv): 36
+> requests, 31 work items, 30 rows flagged for a person. Messages were read once by `gpt-4o-mini`; none fell back
+> to the keyword reader. The first pass showed wrong decisions, which were fixed with general rules in code and
+> re-applied to the **same saved readings** (see [AI use](AI_USE.md)). Because those rules were written after seeing
+> these messages, this output is not evidence of accuracy on new ones.
 
 ## Contents
 
@@ -41,7 +42,7 @@ is used and **every row is flagged for review**.
 
 ## Run it on the real files
 
-Put the four raw files, unedited, in `data/` (its contents are ignored by git). Copy `.env.example` to `.env`, set
+Put the four raw files, unedited, anywhere under `data/` (its contents are ignored by git). Copy `.env.example` to `.env`, set
 `DATABASE_URL` to a database that has never held synthetic data, and set `OPENAI_API_KEY`. Then:
 
 ```bash
@@ -53,6 +54,7 @@ This creates or upgrades the tables, loads the files, writes `docs/data_problems
 
 | Command | Does |
 |---|---|
+| `npm run app:real` | Starts the app on the local database holding the official data |
 | `npm run check` | Formatting, lint, types and tests |
 | `npm run test:all` | Tests including the database tests, on a local throwaway database |
 | `npm run deploy:check` | Lists what is still missing before submitting |
@@ -138,12 +140,41 @@ logged. Cell values are never used to guess a column. To settle a name by hand, 
 
 ## Data problems found
 
-The list for the official files will be generated into `docs/data_problems.md` by the first real run, and is shown
-in the app under **Data problems**. The loader checks for: unreadable or missing money, dates, phones and emails;
-city spelling variants; duplicate and look-alike vendors; conflicting, missing or expired insurance; unknown
-trades; unknown or non-canonical association codes; addresses on no community street; duplicate rows and reused
-ids; estimates pointing to unknown requests or vendors; implausible amounts; unused or renamed columns; and rows
-with the wrong number of columns.
+The loader's full log, with the file, row, raw value and what was done, is in
+**[docs/data_problems.md](docs/data_problems.md)** (23 entries) and in the app under **Data problems**. In short:
+
+| Problem in the files | What happens |
+|---|---|
+| Aqua Pro Plumbing / AquaPro Plumbing Inc.; Bright Spark Electric twice; Orange County Pest Pros / OC Pest Pros | Merged (16 rows, 13 vendors) |
+| Greenline Landscaping and Green Line Landscape Co look alike but have different contacts | Kept as two companies |
+| Pacific Gate & Access has no insurance date; Rapid Rooter expired 2026-10-15 | Not eligible |
+| Manager limit is `N/A` for SM-03 and blank for WB-05 | Unknown; spending goes to a person |
+| One estimate is `TBD` | Unknown |
+| Code written `MC-6`; blank codes; blank addresses | Normalized, or inferred from the street, or flagged |
+| A CO-02 record has an MC-06 street (47 Mesa Crest Way) | Flagged; no vendor or approval until confirmed |
+| `11/10/2026` would be after the processing date if read month-first | Read as 11 October and flagged |
+| County-wide coverage written three ways; cities and money in mixed formats | Normalized |
+
+Problems the loader does not log, handled by the triage rules: request ids are not in time order (R024 and R036 are
+earlier than their neighbours), so linking uses received time; one message carries instructions aimed at an AI
+(R010); one is in Spanish (R009); several repeat or resolve earlier ones.
+
+## Judgement calls on the official data
+
+| Request | Decision | Why, and what to question |
+|---|---|---|
+| R017, leaks "whenever it rains" | Normal, board approval, flagged | Not described as leaking now. If it is, it is an emergency |
+| R026, person was trapped and is now out | High, flagged | No longer an active risk; the lift is out of service |
+| R006, sprinklers flooding a walkway | Emergency, flagged | Water is escaping. The model's "near electrical" claim was removed as unsupported |
+| R009, Spanish leak in a common area | Emergency, **no eligible vendor** | The one plumber serving Anaheim has expired insurance. Water-damage restoration is not plumbing |
+| R012, gas near the barbecue area | Emergency, plumbing, flagged | Gas lines are treated as plumbing. Someone should also call the gas utility or 911 |
+| R027, porch light "attached to my unit" | Responsibility unclear | Lighting is common property, but the fixture is described as the unit's |
+| R030, open box with exposed wires | High, flagged, landscaping | The only estimate is from an electrician (`TBD`), so confirm the trade |
+| R010 and R031, gate remote | Injection ignored; closed by R031 | R031 says a new battery fixed it. The model labelled the remote as a pool gate |
+
+Further rules added to the assumptions above: a light on one unit's porch, patio or balcony is `unclear`; a problem
+the message places in a shared area belongs to the association even if the exact part is not named; exposed wiring
+is high; a vendor holding only water-damage restoration never matches plumbing or roofing.
 
 ## Known limitations
 

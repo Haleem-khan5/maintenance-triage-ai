@@ -1,106 +1,129 @@
-import type { Extraction } from "../domain/extraction";
-import type { LlmResult } from "./model-client";
-import { MAX_MESSAGE_CHARS } from "../domain/taxonomy";
-import { asksToCloseOwnReport, containsInstructions, readWithRules, withoutInstructions } from "./keywords";
-import { COMPONENT_TRADE } from "../domain/taxonomy";
+/**
+ * Combines the model's reading with the keyword reading. Disagreements are resolved toward the safer
+ * outcome and always raise a flag; nothing here silently trusts either side.
+ */
+import type { Analysis, Extraction, Flag } from "../domain/extraction";
+import { COMPONENT_TRADE, EMERGENCY_HAZARDS, MAX_MESSAGE_CHARS, type Hazard } from "../domain/taxonomy";
 import { fold } from "../domain/text";
-import { EMERGENCY_HAZARDS, type Hazard } from "../domain/taxonomy";
-
-export type Flag = { code: string; message: string };
-
-export type Analysis = Extraction & { source: "llm" | "rules_fallback"; flags: Flag[] };
+import { containsInstructions, readWithRules, withoutInstructions } from "./keywords";
+import { addressesTheSystem, checkHazards, isUnitExteriorLight } from "./message-checks";
+import type { LlmResult } from "./model-client";
 
 const squash = (s: string) =>
   fold(s)
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 const isEmergency = (h: Hazard) => (EMERGENCY_HAZARDS as readonly string[]).includes(h);
+const label = (value: string) => value.replace(/_/g, " ");
 
-/**
- * Combines the model's reading with the keyword reading. Disagreements are resolved toward the safer
- * outcome and always raise a flag; nothing here silently trusts either side.
- */
+type AddFlag = (code: string, message: string) => void;
+
 export function reconcile(message: string, llm: LlmResult | null): Analysis {
-  const rules = readWithRules(message.slice(0, MAX_MESSAGE_CHARS));
+  const keywords = readWithRules(message.slice(0, MAX_MESSAGE_CHARS));
   const flags: Flag[] = [];
-  const flag = (code: string, text: string) => flags.push({ code, message: text });
+  const flag: AddFlag = (code, text) => flags.push({ code, message: text });
   let result: Analysis;
 
   if (!llm || !llm.ok) {
-    result = { ...rules, source: "rules_fallback", flags };
+    result = { ...keywords, source: "rules_fallback", flags };
     flag(
       "model_unavailable",
       `Read by keyword rules only (${llm ? llm.error : "no API key configured"}). Check the reading.`,
     );
   } else {
-    const m = llm.extraction;
-    result = { ...m, hazards: [...m.hazards], source: "llm", flags };
-    for (const h of m.hazards) {
-      if (!squash(h.evidence) || !squash(message).includes(squash(h.evidence))) {
-        flag("unverified_hazard", `Model reported "${h.type}" but its quote is not in the message.`);
-      }
-    }
-    // Safety floor: an emergency the keywords see and the model missed is kept, and a person decides.
-    if (m.resolution !== "resolved") {
-      for (const h of rules.hazards) {
-        const covered = m.hazards.some((x) => x.type === h.type || (isEmergency(x.type) && isEmergency(h.type)));
-        if (isEmergency(h.type) && !covered) {
-          result.hazards.push(h);
-          flag(
-            "model_missed_hazard",
-            `Keywords found "${h.evidence}" (${h.type}) that the model did not report. Kept as a hazard.`,
-          );
-        }
-      }
-    }
-    if (rules.resolution === "none" && m.resolution === "resolved" && /\bstill\b|\bnot fixed\b/.test(fold(message))) {
-      flag("resolution_doubt", "Model says resolved but the message also says the problem persists.");
-      result.resolution = "partially_resolved";
-    }
-    if (
-      rules.request_type !== "other" &&
-      rules.request_type !== "maintenance" &&
-      m.request_type === "maintenance" &&
-      !m.hazards.length
-    ) {
-      flag("type_disagreement", `Model reads this as maintenance; keywords suggest ${rules.request_type}.`);
-    }
-    if (
-      rules.category !== "unknown" &&
-      m.category !== "unknown" &&
-      rules.category !== m.category &&
-      m.confidence !== "high"
-    ) {
-      flag("category_disagreement", `Model says ${m.category}; keywords say ${rules.category}.`);
-    }
-    if (result.component === "unknown" && m.confidence !== "high") result.component = rules.component;
-    if (m.confidence === "low") flag("low_confidence", "The model was not confident about this reading.");
+    result = { ...crossCheck(message, llm.extraction, keywords, flag), flags };
+    fillGaps(result, keywords, flag);
+  }
 
-    // Models tend to answer "other" for questions that clearly belong to a department.
-    if (result.request_type === "other" && rules.request_type !== "other" && rules.request_type !== "maintenance") {
-      result.request_type = rules.request_type;
-      flag(
-        "type_from_keywords",
-        `The model could not place this message; its wording indicates ${rules.request_type.replace(/_/g, " ")}.`,
-      );
+  settleInstructions(message, result);
+  settleHazards(message, result, keywords, flag);
+  if (isUnitExteriorLight(message) && ["interior_fixture", "lighting"].includes(result.component)) {
+    Object.assign(result, { component: "interior_fixture", location: "unclear" });
+  }
+  addMessageFlags(message, result, flag);
+  return result;
+}
+
+/** Compares the model with the keyword reading and keeps whatever is safer. */
+function crossCheck(message: string, m: Extraction, keywords: Extraction, flag: AddFlag): Analysis {
+  const result: Analysis = { ...m, hazards: [...m.hazards], source: "llm", flags: [] };
+  for (const h of m.hazards) {
+    if (!squash(h.evidence) || !squash(message).includes(squash(h.evidence))) {
+      flag("unverified_hazard", `Model reported "${h.type}" but its quote is not in the message.`);
     }
-    // The trade follows from what broke. Code fills it in rather than relying on the model to repeat itself.
-    if (result.category === "unknown" && (result.request_type === "maintenance" || result.resolution !== "none")) {
-      if (COMPONENT_TRADE[result.component] !== "unknown") result.category = COMPONENT_TRADE[result.component];
-      else if (rules.category !== "unknown") {
-        result.category = rules.category;
+  }
+  // Safety floor: a hazard the keywords see and the model missed is kept, and a person decides.
+  if (m.resolution !== "resolved") {
+    for (const h of keywords.hazards) {
+      const covered = m.hazards.some((x) => x.type === h.type || isEmergency(x.type) >= isEmergency(h.type));
+      if (!covered) {
+        result.hazards.push(h);
         flag(
-          "category_from_keywords",
-          `The model did not name the kind of work; keywords suggest ${rules.category.replace(/_/g, " ")}.`,
+          "model_missed_hazard",
+          `Keywords found "${h.evidence}" (${h.type}) that the model did not report. Kept as a hazard.`,
         );
       }
     }
   }
+  if (keywords.resolution === "none" && m.resolution === "resolved" && /\bstill\b|\bnot fixed\b/.test(fold(message))) {
+    flag("resolution_doubt", "Model says resolved but the message also says the problem persists.");
+    result.resolution = "partially_resolved";
+  }
+  const routedByKeywords = keywords.request_type !== "other" && keywords.request_type !== "maintenance";
+  if (routedByKeywords && m.request_type === "maintenance" && !m.hazards.length) {
+    flag("type_disagreement", `Model reads this as maintenance; keywords suggest ${keywords.request_type}.`);
+  }
+  const bothNameATrade = keywords.category !== "unknown" && m.category !== "unknown";
+  if (bothNameATrade && keywords.category !== m.category && m.confidence !== "high") {
+    flag("category_disagreement", `Model says ${m.category}; keywords say ${keywords.category}.`);
+  }
+  if (m.confidence === "low") flag("low_confidence", "The model was not confident about this reading.");
+  // Both labels push a report to "low", so the wording has to say so too. A defect stays at least normal.
+  result.informational_only = m.informational_only && keywords.informational_only;
+  result.cosmetic_only = m.cosmetic_only && keywords.cosmetic_only;
+  return result;
+}
 
-  const ordersFound = containsInstructions(message);
-  // The model sometimes calls "you can close it" an instruction. Only that narrow case is overruled.
-  const ownClosure = !ordersFound && result.resolution === "resolved" && asksToCloseOwnReport(message);
-  result.contains_instructions = ordersFound || (result.contains_instructions && !ownClosure);
+/** Fills what the model left open, from its own other answers first and keywords second. */
+function fillGaps(result: Analysis, keywords: Extraction, flag: AddFlag) {
+  if (result.component === "unknown" && result.confidence !== "high") result.component = keywords.component;
+
+  // Models tend to answer "other" both for departmental questions and for real problems.
+  const namesAProblem = result.component !== "unknown" || result.category !== "unknown";
+  const departmental = keywords.request_type !== "other" && keywords.request_type !== "maintenance";
+  if (result.request_type === "other" && (departmental || (keywords.request_type === "maintenance" && namesAProblem))) {
+    result.request_type = keywords.request_type;
+    flag(
+      "type_from_keywords",
+      `The model could not place this message; its wording indicates ${label(keywords.request_type)}.`,
+    );
+  }
+  // The trade follows from what broke. Code fills it in rather than relying on the model to repeat itself.
+  const needsTrade = result.request_type === "maintenance" || result.resolution !== "none";
+  if (result.category !== "unknown" || !needsTrade) return;
+  if (COMPONENT_TRADE[result.component] !== "unknown") result.category = COMPONENT_TRADE[result.component];
+  else if (keywords.category !== "unknown") {
+    result.category = keywords.category;
+    flag(
+      "category_from_keywords",
+      `The model did not name the kind of work; keywords suggest ${label(keywords.category)}.`,
+    );
+  }
+}
+
+/**
+ * Orders are detected by pattern. The model's own opinion counts only when the message actually speaks
+ * to the system: otherwise it mistakes "please send someone" for an attack.
+ */
+function settleInstructions(message: string, result: Analysis) {
+  const modelSaysSo = result.contains_instructions && addressesTheSystem(message);
+  result.contains_instructions = containsInstructions(message) || modelSaysSo;
+}
+
+function settleHazards(message: string, result: Analysis, keywords: Extraction, flag: AddFlag) {
+  const checked = checkHazards(message, result.hazards);
+  result.hazards = checked.hazards;
+  for (const f of checked.flags) flag(f.code, f.message);
 
   // A message that gives orders gets no benefit of the doubt: a hazard counts only if the plain wording,
   // with the orders removed, shows it too. A person is told what was held back.
@@ -109,31 +132,33 @@ export function reconcile(message: string, llm: LlmResult | null): Analysis {
     const held = result.hazards.filter((h) => !plain.includes(h.type));
     if (held.length) {
       result.hazards = result.hazards.filter((h) => plain.includes(h.type));
+      const names = [...new Set(held.map((h) => label(h.type)))].join(", ");
       flag(
         "hazard_unconfirmed",
-        `This message also gives orders, so the reported ${[...new Set(held.map((h) => h.type.replace(/_/g, " ")))].join(", ")} was not counted. Check for a real hazard now.`,
+        `This message also gives orders, so the reported ${names} was not counted. Check for a real hazard now.`,
       );
     }
   }
   // "Active damage" is the model's loosest call. Where it still counts, it stays an emergency (it may be
   // right), but if the wording shows no emergency by itself a person looks before anything is dispatched.
-  if (
-    result.source === "llm" &&
-    result.hazards.some((h) => h.type === "active_property_damage") &&
-    !rules.hazards.some((h) => isEmergency(h.type))
-  ) {
+  const claimsDamage = result.hazards.some((h) => h.type === "active_property_damage");
+  if (result.source === "llm" && claimsDamage && !keywords.hazards.some((h) => isEmergency(h.type))) {
     flag(
       "unconfirmed_damage",
       "Only the model reads this as damage still getting worse. Confirm that before dispatching.",
     );
   }
+}
+
+function addMessageFlags(message: string, result: Analysis, flag: AddFlag) {
   if (result.contains_instructions) {
     flag("embedded_instructions", "The message contains instructions aimed at the system. They were ignored.");
   }
-  if (result.multiple_issues)
+  if (result.multiple_issues) {
     flag("multiple_issues", "The message reports more than one issue; only the main one is tracked.");
+  }
   if (!message.trim()) flag("empty_message", "The message is empty.");
-  if (message.length > MAX_MESSAGE_CHARS)
+  if (message.length > MAX_MESSAGE_CHARS) {
     flag("message_truncated", "The message is very long and only its start was read. Read it in full.");
-  return result;
+  }
 }

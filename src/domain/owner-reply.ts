@@ -1,8 +1,9 @@
 import type { Urgency } from "./taxonomy";
+import { isDeskSender } from "./text";
 
 /** Drafts the reply for a problem that is the owner's responsibility. It is a draft: nothing is sent. */
 export function ownerReply(request: { senderName: string | null }, urgency: Urgency, hazards: string[]): string {
-  const firstName = request.senderName?.split(" ")[0];
+  const firstName = isDeskSender(request.senderName) ? undefined : request.senderName?.split(" ")[0];
   return [
     `Hi${firstName ? ` ${firstName}` : ""}, thanks for your message.`,
     "From what you described, this is inside your unit and is the owner's responsibility, " +

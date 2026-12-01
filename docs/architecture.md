@@ -65,6 +65,12 @@ path or choose an ineligible vendor. If anything an approver relied on changes, 
 | "Active damage" that the wording does not support | Stays an emergency, flagged before any dispatch |
 | Instructions in a message | Removed before the model reads it. A model hazard then needs support from the remaining wording |
 | Trade left blank | Taken from the broken item, otherwise from keywords and flagged |
+| "Near electrical" with nothing electrical in the message | Treated as a water leak, flagged |
+| "Person trapped" when the message says they are out | Treated as an equipment safety fault, flagged |
+| A leak described as happening only at times | Not counted as active, flagged to check |
+| "Informational" or "cosmetic" without support in the wording | Ignored, so a defect stays at least normal |
+| "Other" for a message that names a real problem | Queued as maintenance, flagged. No "other" is ever dropped |
+| Model says a message holds instructions, but it does not speak to the system | Ignored |
 | Low confidence, or disagreement on type or trade | Flagged |
 
 ## Database

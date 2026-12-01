@@ -49,7 +49,9 @@ export function readOverrides(dataDir: string): Overrides {
 function walk(dir: string, depth = 0): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     // Skips hidden files and the "~$name.xlsx" lock files Excel leaves behind.
+    // The data pack also carries the other option's folder, which this project does not use.
     if (/^(\.|~\$)/.test(entry.name) || entry.name === "node_modules") return [];
+    if (entry.isDirectory() && /^option[_ -]?b(?![a-z])/i.test(entry.name)) return [];
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return depth < 3 ? walk(path, depth + 1) : [];
     return entry.isFile() &&

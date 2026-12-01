@@ -13,10 +13,20 @@ export const TRADES = [
   "pest_control",
   "hvac",
   "handyman",
+  "restoration",
 ] as const;
 export type Trade = (typeof TRADES)[number];
+
+/**
+ * Trades a vendor may hold that no request is classified as. Water-damage restoration is clean-up
+ * after a leak; it does not repair one, so it must never stand in for plumbing or roofing.
+ */
+const VENDOR_ONLY_TRADES: readonly Trade[] = ["restoration"];
 export type Category = Trade | "unknown";
-export const CATEGORIES: readonly Category[] = [...TRADES, "unknown"];
+export const CATEGORIES: readonly Category[] = [
+  ...TRADES.filter((trade) => !VENDOR_ONLY_TRADES.includes(trade)),
+  "unknown",
+];
 
 // Order matters: the first pattern that matches wins.
 const TRADE_SYNONYMS: [RegExp, Trade][] = [
@@ -25,6 +35,7 @@ const TRADE_SYNONYMS: [RegExp, Trade][] = [
   [/pool|spa/, "pool"],
   [/elevator|lift/, "elevator"],
   [/hvac|heating|air cond/, "hvac"],
+  [/water damage|restoration/, "restoration"],
   [/plumb|pipe|drain/, "plumbing"],
   [/roof|gutter/, "roofing"],
   [/electric|lighting/, "electrical"],
@@ -54,6 +65,8 @@ export const ASSOCIATION_COMPONENTS = [
   "parking",
   "lighting",
   "shared_system",
+  // Anything else that is plainly in a shared area: trash enclosure, clubhouse, stairs, mailbox kiosk.
+  "common_area",
 ] as const;
 export const OWNER_COMPONENTS = ["sink", "disposal", "appliance", "interior_fixture"] as const;
 export const COMPONENTS = [...ASSOCIATION_COMPONENTS, ...OWNER_COMPONENTS, "unknown"] as const;
@@ -92,7 +105,7 @@ export const EMERGENCY_HAZARDS = [
   "other_life_danger",
   "active_property_damage",
 ] as const;
-export const HIGH_HAZARDS = ["fall_hazard", "security_risk", "life_safety_system_fault"] as const;
+export const HIGH_HAZARDS = ["fall_hazard", "security_risk", "life_safety_system_fault", "exposed_wiring"] as const;
 export const HAZARDS = [...EMERGENCY_HAZARDS, ...HIGH_HAZARDS] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -126,4 +139,5 @@ export const COMPONENT_TRADE: Record<Component, Category> = {
   appliance: "handyman",
   interior_fixture: "handyman",
   unknown: "unknown",
+  common_area: "unknown",
 };
