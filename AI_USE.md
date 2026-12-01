@@ -8,7 +8,7 @@
 | Tool | Used for |
 |---|---|
 | Claude Code (Claude Sonnet 5.5) | Wrote the first version of all code, SQL, tests, sample data and documents, including the Task 4 plan |
-| OpenAI API (`gpt-4o-mini`) | Runtime message reading. Run on the synthetic data only; five messages re-run after fixes |
+| OpenAI API (`gpt-4o-mini`) | Runtime message reading: synthetic data during development, then one pass over the 36 official messages |
 
 ## About the git history
 
@@ -91,6 +91,36 @@ Earlier tests used a stand-in for the model and missed all of these.
     rules imported from the loader. It was reorganised into layers enforced by lint. Output on both synthetic data
     sets was compared byte for byte before and after.
 
+### Found when the official data arrived
+
+Loading and rules (code written by Claude Code against synthetic data):
+
+24. **Two duplicate vendors were not merged** ("Aqua Pro" / "AquaPro", "Orange County" / "OC").
+25. **`MC-6` was discarded** instead of read as `MC-06`.
+26. **`11/10/2026` was read as 10 November**, after the processing date.
+27. **"Front desk (call)" counted as one person**, so unrelated phone notes could link as the same sender, and a
+    reply would open "Hi Front".
+28. **Shared things not on the brief's list** (trash enclosure, stairs, barbecue area) came out `unclear`.
+
+`gpt-4o-mini` readings, found by comparing all 36 results with their messages:
+
+29. **A pest report was classed "other" and dropped** with no work item and no flag, despite having an estimate.
+    "Other" can no longer disappear, and a real problem is queued.
+30. **Invented hazard:** "flooding near electrical" for sprinklers, with nothing electrical mentioned. It reached
+    emergency dispatch unflagged. That hazard now needs electrical wording.
+31. **A finished rescue was an active emergency.** A person already freed from a lift no longer counts as trapped.
+32. **A leak "whenever it rains" was treated as leaking now.**
+33. **Exposed wires were rated normal** with no hazard.
+34. **A green pool and a pothole were rated low**, called informational or cosmetic. Both labels now need support
+    from the wording.
+35. **Ordinary requests were called injected instructions** ("please send a plumber"), which also blocks closures.
+    The model's opinion now counts only when the message speaks to the system.
+
+These fixes were applied to the saved readings; the 36 messages were not sent again. The prompt is the one that
+produced those readings. The output schema has since gained one hazard value, `exposed_wiring`, which today is
+found by the keyword check. Running the pipeline on a fresh database sends the messages again, and the model's
+readings, and so some decisions or flags, may differ from the committed output.
+
 ## The author's own checks and corrections
 
 _To be filled in by the author after running on the real data. For each: what the AI produced, what was wrong,
@@ -105,7 +135,8 @@ how it was found, and what changed._
 
 ## Not verified
 
-- Model accuracy on any real message.
+- Accuracy on messages other than these 36. The fixes above were written after seeing them.
+- A second model pass: results may differ if the messages are sent again.
 - The reorganisation was checked with the keyword reader, saved readings and stand-in models, not new model calls.
 - The current prompt on the synthetic messages other than the five that were re-run.
 - The keyword fallback's accuracy beyond the sample data and tests (which were written by the same AI as the code,

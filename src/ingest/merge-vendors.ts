@@ -24,12 +24,14 @@ export type MergedVendor = {
 
 export type VendorIssue = { sourceRow: number; field: string; rawValue: string; problem: string; resolution: string };
 
+const LOOKALIKE_PREFIX = 9;
 const LEGAL = new Set(["inc", "incorporated", "llc", "co", "company", "corp", "corporation", "ltd", "the", "and"]);
 
 export const vendorNameKey = (name: string) =>
   name
     .toLowerCase()
     .replace(/\bl\.l\.c\.?/g, "llc")
+    .replace(/\boc\b/g, "orange county")
     .replace(/[^a-z0-9]+/g, " ")
     .split(" ")
     .filter((w) => w && !LEGAL.has(w))
@@ -38,13 +40,16 @@ export const vendorNameKey = (name: string) =>
 const shared = (a: string | null, b: string | null) => a !== null && a === b;
 const differ = (a: string | null, b: string | null) => a !== null && b !== null && a !== b;
 
+/** Ignores spacing, so "AquaPro" and "Aqua Pro" compare as the same name. */
+const compactName = (name: string) => vendorNameKey(name).replace(/ /g, "");
+
 /**
  * Same company when the normalized name matches and the contact details do not both contradict it,
  * or when a contact detail matches and one name contains the other. A similar name alone never merges.
  */
 export function sameVendor(a: VendorRow, b: VendorRow): boolean {
   const [ka, kb] = [vendorNameKey(a.name), vendorNameKey(b.name)];
-  if (ka === kb) return !(differ(a.phone, b.phone) && differ(a.email, b.email));
+  if (compactName(a.name) === compactName(b.name)) return !(differ(a.phone, b.phone) && differ(a.email, b.email));
   const contact = shared(a.phone, b.phone) || shared(a.email, b.email);
   const [short, long] = ka.length <= kb.length ? [ka, kb] : [kb, ka];
   return contact && short.length >= 5 && ` ${long} `.includes(` ${short} `);
@@ -145,7 +150,10 @@ export function mergeVendors(rows: VendorRow[]) {
   const lead = words.map((all) => all.find((w) => !tooCommon(w)));
   for (let i = 0; i < vendors.length; i++) {
     for (let j = i + 1; j < vendors.length; j++) {
-      if (lead[i] && lead[i] === lead[j]) {
+      // "Greenline Landscaping" and "Green Line Landscape" share no first word but are plainly alike.
+      const [x, y] = [compactName(vendors[i].name), compactName(vendors[j].name)];
+      const samePrefix = x.slice(0, LOOKALIKE_PREFIX) === y.slice(0, LOOKALIKE_PREFIX) && !tooCommon(words[i][0]);
+      if ((lead[i] && lead[i] === lead[j]) || samePrefix) {
         issues.push({
           sourceRow: vendors[j].sourceRows[0],
           field: "vendor_name",
@@ -161,7 +169,7 @@ export function mergeVendors(rows: VendorRow[]) {
 
 /** Maps a free-text vendor name (e.g. on an estimate) to exactly one vendor, or none. */
 export function matchVendorName(name: string, vendors: { id: string; names: string[] }[]): string | null {
-  const key = vendorNameKey(name);
-  const hits = vendors.filter((v) => v.names.some((n) => vendorNameKey(n) === key));
+  const key = compactName(name);
+  const hits = vendors.filter((v) => v.names.some((n) => compactName(n) === key));
   return hits.length === 1 ? hits[0].id : null;
 }

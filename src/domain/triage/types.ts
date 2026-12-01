@@ -12,6 +12,7 @@ export type RequestInput = {
   associationCodeRaw: string | null;
   address: string | null;
   message: string;
+  receivedNote?: string | null;
 };
 
 export type LinkType = "new" | "duplicate" | "follow_up" | "closure" | "none";

@@ -65,6 +65,7 @@ export function nextStep(d: {
   if (has("escalated_to_emergency")) return step("Act now: became an emergency", "urgent");
   if (has("emergency_in_unit")) return step("Call the owner now", "urgent");
   if (has("hazard_unconfirmed")) return step("Check for a hazard now", "urgent");
+  if (has("intermittent_leak")) return step("Check if water is coming in now", "urgent");
   if (d.kind === "routing_review") return step("Decide where this goes");
   const tone = emergency ? "urgent" : "todo";
   if (!d.associationCode) return step("Confirm the association", tone);

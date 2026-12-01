@@ -67,3 +67,20 @@ describe("duplicate vendors", () => {
     expect(vendors[0]).toMatchObject({ insuranceStatus: "conflicting", insuranceExpires: null });
   });
 });
+
+describe("variations seen in exports", () => {
+  it("merges names that differ only in spacing or a common abbreviation", () => {
+    const pair = (a: string, b: string) =>
+      mergeVendors([row({ name: a }), row({ sourceRow: 3, name: b })]).vendors.length;
+    expect(pair("Blue Pipe Plumbing", "BluePipe Plumbing Inc.")).toBe(1);
+    expect(pair("Orange County Bug Pros", "OC Bug Pros")).toBe(1);
+  });
+  it("keeps look-alikes with different contacts apart, and reports them", () => {
+    const merged = mergeVendors([
+      row({ name: "Greenfield Gardening", phone: "+19495550101", email: "a@x.example" }),
+      row({ sourceRow: 3, name: "Green Field Garden Co", phone: "+17145550199", email: "b@y.example" }),
+    ]);
+    expect(merged.vendors).toHaveLength(2);
+    expect(merged.issues.some((i) => i.problem === "similar vendor names")).toBe(true);
+  });
+});
