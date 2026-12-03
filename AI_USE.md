@@ -24,6 +24,9 @@ the record of how the work changed.
 - Chose Option A and OpenAI as the runtime model.
 - Chose to build before the data pack was available, and to develop on local Postgres before deploying.
 
+The "Why a person" page was proposed by Claude Code after the author asked how the submission could stand out; the
+author approved it and Claude Code wrote it.
+
 ## Corrections to AI output
 
 **Who found these:** Claude Code (except where an item says otherwise), checking its own output during the build (by running it on made-up sample

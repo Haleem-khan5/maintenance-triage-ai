@@ -6,7 +6,9 @@ string into a chat, an issue or a commit.
 ## 1. Create the database (Supabase, free plan)
 
 1. Sign in at [supabase.com](https://supabase.com) and create a project. Pick a **West US** region.
-2. Save the database password in a password manager. Letters and numbers only avoids URL-encoding problems.
+2. Save the database password in a password manager. Letters and numbers only avoids URL-encoding problems. In
+   particular, write a `$` as `%24` in the connection string: the app expands `$` in `.env`, the scripts do not, so
+   scripts work while the app is refused. Repeated refusals make Supabase block logins for a while.
 3. Click **Connect** and keep two connection strings handy:
 
 | String | Port | Use it for |
@@ -28,6 +30,12 @@ npm run pipeline
 ```
 
 4. Read `docs/data_problems.md` and check **all 36 rows** of `triage_output.csv` against the messages.
+
+To see the app on your computer against that database (actions you take are permanent):
+
+```bash
+npm run app:hosted
+```
 
 Do not load the synthetic data into this database. The loader refuses to mix data sets.
 
@@ -99,6 +107,7 @@ the database. After adding a migration, run `npm run db:migrate` **before** depl
 | `Set APP_PASSWORD on this deployment.` | The variable is missing. Add it and redeploy |
 | "The queue could not be loaded" | Wrong `DATABASE_URL`, or the Supabase project is paused. Check `/api/health` and the Vercel function logs |
 | `/api/health` shows `"database": "unreachable"` | Wrong string or password, or special characters not URL-encoded |
+| `ECIRCUITBREAKER` in the logs | Too many wrong-password attempts. Fix the string, wait several minutes, try once |
 | `/api/health` shows 0 triaged | The pipeline has not been run against this database |
 | A variable change has no effect | Redeploy: variables apply to new deployments only |
 | Build fails | Run `npm ci` then `npm run build` locally and read the first error |
