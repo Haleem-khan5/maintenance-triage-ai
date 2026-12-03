@@ -24,12 +24,14 @@
     "test:all": "bash scripts/local-db.sh start && TEST_DATABASE_URL=postgres://postgres@127.0.0.1:54329/hoa_test vitest run",
     "app": "bash scripts/app.sh",
     "rebuild": "tsx scripts/rebuild.ts",
+    "test:dummy": "bash scripts/local-db.sh start && tsx scripts/dummy-test.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "deploy:check": "tsx scripts/deploy-check.ts",
-    "app:real": "bash scripts/app.sh --real"
+    "app:real": "bash scripts/app.sh --real",
+    "app:dummy": "bash scripts/app.sh --dummy"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

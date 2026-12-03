@@ -56,6 +56,11 @@ const HAZARD_PATTERNS: Record<Hazard, RegExp[]> = {
   other_life_danger: [
     /\b(exposed|live|downed)\s+(electrical\s+)?(wires?|power lines?)\b/,
     /\bcables?\s+(electricos?\s+)?expuestos?\b/,
+    // Carbon monoxide cannot be seen or smelled, so a sounding alarm is treated as real.
+    /\b(carbon monoxide|co) (alarm|detector|sensor)s?\b(?:(?!\bnot\b|n't)[^.!?]){0,60}?\b(going off|goes off|went off|sounding|beeping|ringing|alarming|triggered)\b/,
+    /\bcarbon monoxide (leak|poisoning|exposure)\b|\bleak(ing)? (of )?carbon monoxide\b/,
+    /\b(alarma|detector) de monoxido( de carbono)?\b(?:(?!\bno\b)[^.!?]){0,60}?\b(sonando|suena|activad[ao]|pitando)\b/,
+    /\b(fuga|intoxicacion) (de|por) monoxido\b/,
   ],
   active_property_damage: [
     /\b(ceiling|wall|floor|drywall)\b[^.!?]{0,30}\b(collaps\w+|caving|falling|sagging|bulging)\b/,
@@ -74,7 +79,7 @@ const HAZARD_PATTERNS: Record<Hazard, RegExp[]> = {
     /\bbreak.?in\b/,
   ],
   life_safety_system_fault: [
-    /\b(fire\s+(alarm|sprinkler|panel|extinguisher|door)|smoke detector|exit sign|emergency light\w*|elevator (alarm|phone|emergency phone))\b[^.!?]{0,60}\b(beeping|chirping|fault|trouble|broken|out|not working|damaged|missing|off|error|disabled)\b/,
+    /\b(fire\s+(alarm|sprinkler|panel|extinguisher|door)|smoke detector|(carbon monoxide|co) (alarm|detector|sensor)|exit sign|emergency light\w*|elevator (alarm|phone|emergency phone))\b[^.!?]{0,60}\b(beeping|chirping|fault|trouble|broken|out|not working|damaged|missing|off|error|disabled)\b/,
   ],
   exposed_wiring: [/\b(wires?|wiring|cables?)\s+(are\s+|is\s+)?exposed\b/, /\bexposed\s+(wires?|wiring|cables?)\b/],
 };
@@ -181,6 +186,9 @@ const STILL =
 const EARLIER =
   /\b(follow(ing)?[ -]?up|any update|as i (mentioned|said|reported)|i (already )?(reported|called|emailed|wrote|submitted)|(my|the) (earlier|previous|last) (message|email|request|report)|still|again|update on|reminder|second (time|request)|seguimiento|todavia|sigue)\b/;
 
+/** True when the wording suggests that something is wrong with something. */
+export const mentionsDefect = (message: string) => MAINTENANCE_HINT.test(fold(message));
+
 export function readWithRules(message: string): Extraction {
   const text = fold(message);
   const stillBroken = STILL.test(text);
@@ -203,7 +211,9 @@ export function readWithRules(message: string): Extraction {
   let category: Category = COMPONENT_TRADE[component];
   if (hazards.some((h) => h.type === "gas")) category = "plumbing";
   else if (category === "unknown") category = hazards.map((h) => HAZARD_TRADE[h.type]).find(Boolean) ?? "unknown";
+  const faultyDetector = hazards.every((h) => h.type === "life_safety_system_fault") && hazards.length > 0;
   if (/\bfire (alarm|sprinkler|extinguisher)\b|\bsmoke detector\b/.test(text)) category = "fire_safety";
+  else if (faultyDetector && /\b(carbon monoxide|co) (alarm|detector|sensor)/.test(text)) category = "fire_safety";
   else if (/\b(termites?|rodents?|rats|cockroach\w*|bees|wasps?)\b/.test(text)) category = "pest_control";
   else if (category === "unknown" && /\b(handrail|railing)\b/.test(text)) category = "handyman";
 

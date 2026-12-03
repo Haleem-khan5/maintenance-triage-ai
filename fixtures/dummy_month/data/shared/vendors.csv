@@ -1,0 +1,15 @@
+vendor_id,vendor_name,trade,phone,email,service_cities,insurance_expires
+D01,BlueDrop Plumbing,Plumbing,(949) 555-0210,help@bluedrop.example,Irvine; Costa Mesa,2027-04-30
+D02,Blue Drop Plumbing LLC,plumbing,949.555.0210,HELP@BlueDrop.example,"Irvine, Costa Mesa, Tustin",04/30/2027
+D03,Flash Rooter,Plumbing,714-555-0233,jobs@flashrooter.example,Anaheim; Orange,2026-09-30
+D04,Anchor Plumbing Co,Plumbing,714-555-0244,office@anchorplumbing.example,Anaheim,2027-02-01
+D05,Voltline Electric,Electrical,(949) 555-0251,go@voltline.example,All Orange County,2027-01-15
+D06,TopShield Roofing,Roofing,(949) 555-0262,bids@topshield.example,All OC,2027-06-30
+D07,Clearwater Pool Care,Pool / Spa,(949) 555-0273,care@clearwaterpool.example,Irvine; Costa Mesa,2027-03-31
+D08,Keystone Gate Systems,Gates / Access Control,(714) 555-0284,info@keystonegate.example,All Orange County,
+D09,Evergreen Grounds,Landscaping / Irrigation,(949) 555-0295,crew@evergreengrounds.example,Irvine; Tustin; Orange,2026-12-31
+D10,SafeNest Pest Control,Pest Control,(714) 555-0306,service@safenest.example,All Orange County,2027-05-31
+D11,Ridgeway Fence & Gate,Fencing / Gates,(714) 555-0317,sales@ridgewayfence.example,Orange; Anaheim,2027-08-31
+D12,Metro Lift Services,Elevator,(949) 555-0328,service@metrolift.example,Irvine,2027-09-30
+D13,Neighbor Handyman,General Repair / Handyman,(714) 555-0339,work@neighborhandy.example,Orange; Anaheim; Irvine,2027-02-28
+D14,RapidDry Restoration,Water Damage / Emergency Restoration,(800) 555-0340,now@rapiddry.example,All Orange County,2027-08-31
