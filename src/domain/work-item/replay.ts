@@ -57,7 +57,8 @@ function applyOverride(state: ReplayedState, action: Action) {
       Object.assign(facts, { associationCode: value, associationConflict: null, associationReason: reason });
       break;
     case "urgency":
-      Object.assign(facts, { urgency: value as Urgency, urgencyReason: reason });
+      // A person has now judged the urgency, so nothing is waiting on confirmation.
+      Object.assign(facts, { urgency: value as Urgency, urgencyReason: reason, dispatchHeld: false });
       break;
     case "responsibility":
       Object.assign(facts, { responsibility: value as Responsibility, responsibilityReason: reason });

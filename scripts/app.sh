@@ -3,6 +3,7 @@
 #   npm run app              start; keeps what you did in the app last time
 #   npm run app -- --reset   reload the synthetic data first (erases your test actions)
 #   npm run app:real         the official data in the local hoa_real database (never reset here)
+#   npm run app:dummy        the made-up month, as left by: npm run test:dummy
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PORT="${PORT:-3107}"
@@ -20,6 +21,10 @@ if [ "${1:-}" = "--real" ]; then
   export DATABASE_URL=postgres://postgres@127.0.0.1:54329/hoa_real
   LABEL=""
   npx tsx scripts/has-demo-data.ts || { echo "No triaged data in hoa_real yet. See README: Run it on the real files." >&2; exit 1; }
+elif [ "${1:-}" = "--dummy" ]; then
+  export DATABASE_URL=postgres://postgres@127.0.0.1:54329/hoa_dummy
+  LABEL="Made-up test data"
+  npx tsx scripts/has-demo-data.ts || { echo "No dummy data loaded yet. Run: npm run test:dummy" >&2; exit 1; }
 else
   export DATABASE_URL=postgres://postgres@127.0.0.1:54329/hoa_demo
   LABEL="Synthetic test data"

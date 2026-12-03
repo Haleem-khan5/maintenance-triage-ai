@@ -24,8 +24,8 @@ if ! "$BIN/pg_ctl" -D "$DATA" status >/dev/null 2>&1; then
   fi
   "$BIN/pg_ctl" -D "$DATA" -o "-p $PORT -k /tmp -c listen_addresses=127.0.0.1" -l "$DATA/server.log" -w start >/dev/null
 fi
-for db in hoa_demo hoa_test hoa_real; do
+for db in hoa_demo hoa_test hoa_real hoa_dummy; do
   "$BIN/psql" -h 127.0.0.1 -p $PORT -U postgres -d postgres -tAc "select 1 from pg_database where datname='$db'" | grep -q 1 ||
     "$BIN/createdb" -h 127.0.0.1 -p $PORT -U postgres "$db"
 done
-echo "Local Postgres is running on 127.0.0.1:$PORT (databases: hoa_demo, hoa_test, hoa_real)."
+echo "Local Postgres is running on 127.0.0.1:$PORT (databases: hoa_demo, hoa_test, hoa_real, hoa_dummy)."

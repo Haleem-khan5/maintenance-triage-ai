@@ -7,7 +7,7 @@ Live app: not deployed yet
 
 > **Status.** Run on the official Option A files (`shared/` and the Option A folder; Option B is not used and its
 > folder is skipped). The raw files were not edited. The result is [`triage_output.csv`](triage_output.csv): 36
-> requests, 31 work items, 30 rows flagged for a person. Messages were read once by `gpt-4o-mini`; none fell back
+> requests, 27 work items, 26 rows flagged for a person. Messages were read once by `gpt-4o-mini`; none fell back
 > to the keyword reader. The first pass showed wrong decisions, which were fixed with general rules in code and
 > re-applied to the **same saved readings** (see [AI use](AI_USE.md)). Because those rules were written after seeing
 > these messages, this output is not evidence of accuracy on new ones.
@@ -137,6 +137,12 @@ logged. Cell values are never used to guess a column. To settle a name by hand, 
     queued as maintenance, except a vendor invoice, which is only flagged.
 14. `needs_human_review` is its own column, so an emergency can show `emergency_dispatch` and still need a person.
 15. Without a model reading, every row is flagged.
+16. A message for another department needs no person, and opens no work item, when the model and the keyword check
+    name the same destination and nothing in it points to a repair, even if the model reports low confidence.
+17. The brief says emergencies **may** be dispatched at once. When the only ground is the model's claim of damage
+    still getting worse, and the wording does not show it, the item stays an emergency but dispatch waits until a
+    person confirms it (by overriding urgency). This can delay a real emergency, which is why it applies to nothing
+    else.
 
 ## Data problems found
 
@@ -178,6 +184,8 @@ is high; a vendor holding only water-damage restoration never matches plumbing o
 
 ## Known limitations
 
+- A message routed to another department without a work item cannot be corrected from the app. It rests on the
+  model and keyword check agreeing.
 - **Nothing is sent.** Owner replies and emergency notices are written and tracked, but sending needs a messaging
   service and manager contact details, which the data does not include. This only partly meets "the owner gets a
   reply" and "the manager is notified".

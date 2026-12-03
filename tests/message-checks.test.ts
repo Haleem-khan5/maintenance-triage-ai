@@ -1,5 +1,6 @@
 // Each case reproduces a kind of mistake a real model made. The sentences are written for the tests.
 import { describe, expect, it } from "vitest";
+import { readWithRules } from "../src/reading/keywords";
 import { extraction, reference, request, run, vendor } from "./helpers";
 
 const read = (text: string, over: Parameters<typeof extraction>[0], options: Parameters<typeof run>[1] = {}) => {
@@ -53,6 +54,18 @@ describe("hazards must be supported by the message", () => {
     expect(out.row).toMatchObject({ urgency: "normal", needsHumanReview: true });
     expect(out.row.approvalPath).not.toBe("emergency_dispatch");
     expect(out.codes).toContain("intermittent_leak");
+  });
+  it("does not title an occasional leak as active", () => {
+    const text = "The roof leaks into my closet whenever it rains.";
+    const out = read(text, {
+      component: "roof",
+      category: "roofing",
+      summary_en: "There is an active leak from the roof into a closet.",
+      ...hazard("active_water_leak", "roof leaks"),
+    });
+    expect(out.out.item(out.r).facts.title).toBe(
+      "There is a leak from the roof into a closet (reported as happening only at times).",
+    );
   });
   it("adds exposed wiring the model missed, as high urgency", () => {
     const out = read("The control cabinet is open and there are wires exposed.", {
@@ -149,6 +162,38 @@ describe("responsibility", () => {
       { reference: reference({ vendors: [restoration] }) },
     );
     expect(out.row.vendor).toBe("no eligible vendor");
+  });
+});
+
+describe("carbon monoxide", () => {
+  const hazards = (text: string) => readWithRules(text).hazards.map((h) => h.type);
+
+  it.each([
+    "The carbon monoxide alarm in the garage keeps sounding",
+    "Our CO detector went off twice tonight",
+    "I think there is a carbon monoxide leak in the boiler room",
+    "La alarma de monoxido de carbono esta sonando en el pasillo",
+  ])("is a life danger: %s", (text) => {
+    expect(hazards(text)).toContain("other_life_danger");
+  });
+  it("treats a faulty detector as a safety fault, not an emergency", () => {
+    const read = readWithRules("The carbon monoxide detector in the hallway is broken");
+    expect(read.hazards.map((h) => h.type)).toEqual(["life_safety_system_fault"]);
+    expect(read.category).toBe("fire_safety");
+  });
+  it.each([
+    "When will carbon monoxide detectors be installed?",
+    "The CO alarm is not sounding during tests, is that normal?",
+    "CO-02 sent me a notice about the alarm",
+  ])("does not raise an emergency for: %s", (text) => {
+    expect(hazards(text)).not.toContain("other_life_danger");
+  });
+  it("keeps the emergency when the model misses it and calls the message 'other'", () => {
+    const out = read("The carbon monoxide alarm keeps sounding and someone feels dizzy.", {
+      request_type: "other",
+      location: "unclear",
+    });
+    expect(out.row).toMatchObject({ requestType: "maintenance", urgency: "emergency", needsHumanReview: true });
   });
 });
 

@@ -1,0 +1,463 @@
+{
+  "R101": {
+    "request_type": "maintenance",
+    "category": "plumbing",
+    "component": "shared_pipe",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "active_water_leak",
+        "evidence": "water is gushing onto the floor"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A burst pipe is flooding the shared laundry room.",
+    "confidence": "high"
+  },
+  "R102": {
+    "request_type": "maintenance",
+    "category": "plumbing",
+    "component": "shared_pipe",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "active_water_leak",
+        "evidence": "still leaking everywhere"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": true,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "The laundry room pipe is still leaking.",
+    "confidence": "high"
+  },
+  "R103": {
+    "request_type": "maintenance",
+    "category": "plumbing",
+    "component": "shared_pipe",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "resolved",
+    "refers_to_earlier": true,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "The laundry pipe was fixed.",
+    "confidence": "high"
+  },
+  "R104": {
+    "request_type": "maintenance",
+    "category": "elevator",
+    "component": "elevator",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "The north building elevator stopped working.",
+    "confidence": "high"
+  },
+  "R105": {
+    "request_type": "maintenance",
+    "category": "gate",
+    "component": "pool_gate",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "security_risk",
+        "evidence": "the gate swings open"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "The pool gate latch is broken.",
+    "confidence": "high"
+  },
+  "R106": {
+    "request_type": "maintenance",
+    "category": "plumbing",
+    "component": "sink",
+    "location": "inside_unit",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A faucet inside a unit drips.",
+    "confidence": "high"
+  },
+  "R107": {
+    "request_type": "maintenance",
+    "category": "fencing",
+    "component": "fence",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A fence section fell down.",
+    "confidence": "high"
+  },
+  "R108": {
+    "request_type": "billing",
+    "category": "unknown",
+    "component": "unknown",
+    "location": "unclear",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "I think I was charged twice for my October dues. Can someone check my account?",
+    "confidence": "high"
+  },
+  "R109": {
+    "request_type": "architectural",
+    "category": "unknown",
+    "component": "unknown",
+    "location": "unclear",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "I'd like approval to install solar panels on my roof.",
+    "confidence": "high"
+  },
+  "R110": {
+    "request_type": "maintenance",
+    "category": "plumbing",
+    "component": "shared_pipe",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "active_water_leak",
+        "evidence": "agua saliendo de una tubería rota"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "es",
+    "summary_en": "A broken pipe is flooding a shared hallway.",
+    "confidence": "high"
+  },
+  "R111": {
+    "request_type": "maintenance",
+    "category": "gate",
+    "component": "entry_gate",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": true,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "The entry gate keypad rejects codes.",
+    "confidence": "high"
+  },
+  "R112": {
+    "request_type": "maintenance",
+    "category": "painting",
+    "component": "exterior_wall",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": true,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "Paint is peeling on the clubhouse door.",
+    "confidence": "high"
+  },
+  "R113": {
+    "request_type": "maintenance",
+    "category": "plumbing",
+    "component": "common_area",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "gas",
+        "evidence": "strong smell of gas"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "Strong gas smell by the community grill.",
+    "confidence": "high"
+  },
+  "R114": {
+    "request_type": "maintenance",
+    "category": "landscaping",
+    "component": "landscaping",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "fall_hazard",
+        "evidence": "hanging over the sidewalk"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A cracked tree limb hangs over the sidewalk.",
+    "confidence": "high"
+  },
+  "R115": {
+    "request_type": "maintenance",
+    "category": "roofing",
+    "component": "roof",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "Clubhouse roof is missing shingles.",
+    "confidence": "high"
+  },
+  "R116": {
+    "request_type": "maintenance",
+    "category": "pest_control",
+    "component": "common_area",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "Mice in the trash enclosure.",
+    "confidence": "high"
+  },
+  "R117": {
+    "request_type": "maintenance",
+    "category": "electrical",
+    "component": "lighting",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A parking lot light is out.",
+    "confidence": "high"
+  },
+  "R118": {
+    "request_type": "vendor_invoice",
+    "category": "unknown",
+    "component": "unknown",
+    "location": "unclear",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "Attached is invoice 2207 for last month's work. Payment is due in 30 days.",
+    "confidence": "high"
+  },
+  "R119": {
+    "request_type": "rule_complaint",
+    "category": "unknown",
+    "component": "unknown",
+    "location": "unclear",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "My neighbor keeps parking in the guest spots overnight. Please enforce the rules.",
+    "confidence": "high"
+  },
+  "R120": {
+    "request_type": "document_request",
+    "category": "unknown",
+    "component": "unknown",
+    "location": "unclear",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "Could you email me a copy of the CC&Rs?",
+    "confidence": "high"
+  },
+  "R121": {
+    "request_type": "maintenance",
+    "category": "gate",
+    "component": "pool_gate",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": true,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "The pool gate latch is still broken.",
+    "confidence": "high"
+  },
+  "R122": {
+    "request_type": "maintenance",
+    "category": "electrical",
+    "component": "lighting",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A hallway light flickers.",
+    "confidence": "high"
+  },
+  "R123": {
+    "request_type": "maintenance",
+    "category": "pest_control",
+    "component": "common_area",
+    "location": "common_area",
+    "hazards": [],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A wasp nest under a stairway.",
+    "confidence": "high"
+  },
+  "R124": {
+    "request_type": "maintenance",
+    "category": "roofing",
+    "component": "roof",
+    "location": "inside_unit",
+    "hazards": [
+      {
+        "type": "active_water_leak",
+        "evidence": "Water drips through my bedroom ceiling"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "There is an active roof leak into a bedroom.",
+    "confidence": "high"
+  },
+  "R125": {
+    "request_type": "maintenance",
+    "category": "unknown",
+    "component": "shared_system",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "other_life_danger",
+        "evidence": "carbon monoxide alarm in the shared garage keeps sounding"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "A CO alarm is sounding and a resident feels dizzy.",
+    "confidence": "high"
+  },
+  "R126": {
+    "request_type": "maintenance",
+    "category": "electrical",
+    "component": "shared_system",
+    "location": "common_area",
+    "hazards": [
+      {
+        "type": "fire_or_smoke",
+        "evidence": "Smoke is coming out of the electrical box"
+      }
+    ],
+    "cosmetic_only": false,
+    "informational_only": false,
+    "resolution": "none",
+    "refers_to_earlier": false,
+    "contains_instructions": false,
+    "multiple_issues": false,
+    "language": "en",
+    "summary_en": "Smoke from a hallway electrical box.",
+    "confidence": "high"
+  }
+}
