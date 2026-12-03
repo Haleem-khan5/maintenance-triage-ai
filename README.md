@@ -3,7 +3,7 @@
 HOA Simplified AI Engineer case study, **Option A**. Turns a month of homeowner messages into a triaged, routed
 work queue, processed as of **2026-11-01**, with a web app for the property manager.
 
-Live app: not deployed yet
+Live app: https://maintenance-triage-ai.vercel.app (reviewer login supplied with the submission)
 
 > **Status.** Run on the official Option A files (`shared/` and the Option A folder; Option B is not used and its
 > folder is skipped). The raw files were not edited. The result is [`triage_output.csv`](triage_output.csv): 36
