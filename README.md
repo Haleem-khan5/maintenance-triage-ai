@@ -85,6 +85,8 @@ pass; see [AI use](AI_USE.md#about-the-git-history).
    approval. An independent check re-tests the results before anything is saved.
 4. **Act** (`app`): a queue sorted by urgency, item detail with a reason for every decision, approve, override and
    close with who and when, corrections for wrong grouping or type, and a record of replies and manager notices.
+   **Why a person** (`/why`) groups unfinished items by what would resolve them (a missing limit, estimate or insured
+   vendor, or a judgement call) and counts those that would be ready for approval once the missing data arrived.
 
 ## Input files
 

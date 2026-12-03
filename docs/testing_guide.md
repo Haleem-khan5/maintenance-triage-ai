@@ -28,6 +28,9 @@ model readings can vary: wording, review flags and which items need a person may
 | Any page | Narrow the window, or switch your system to dark mode | Layout and colours adapt |
 | Any item | Close it, then reopen it | Both recorded with name and time |
 
+**Why a person.** Open it and pick the first gap with a "ready for approval" count. Open that item and check that the
+gap named is really the only thing in its way.
+
 ## With your own input
 
 Copy the synthetic folder, edit the copy, and load it:
