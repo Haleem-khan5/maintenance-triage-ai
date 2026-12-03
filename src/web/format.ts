@@ -71,6 +71,8 @@ export function nextStep(d: {
   if (!d.associationCode) return step("Confirm the association", tone);
   if (d.responsibility === "unclear") return step("Decide who is responsible", tone);
   if (d.responsibility === "owner") return step("Check the reply to the owner");
+  if (has("emergency_on_hold") && d.approval.path === "needs_human_review")
+    return step("Confirm the emergency", "urgent");
   if (d.category === "unknown") return step("Choose the kind of work", tone);
   if (d.vendorText === "no eligible vendor") return step("Find a vendor: none eligible", tone);
   if (d.vendorText === "not determined") return step("Confirm the details", tone);

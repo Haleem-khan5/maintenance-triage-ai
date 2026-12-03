@@ -61,5 +61,18 @@ export function checkHazards(message: string, hazards: Analysis["hazards"]): Che
   return { hazards: result, flags };
 }
 
+/** The model's one-line summary becomes the item title, so it must not claim more than the corrected reading. */
+export function describeAsIntermittent(summary: string): string {
+  const plain = summary
+    .trim()
+    .replace(/\b(an?) (?:active|ongoing) (?=(\w))/gi, (_, article: string, next: string) => {
+      const fixed = /[aeiou]/i.test(next) ? "an " : "a ";
+      return article.startsWith("A") ? `A${fixed.slice(1)}` : fixed;
+    })
+    .replace(/\b(?:actively|currently|active|ongoing) /gi, "")
+    .replace(/[.\s]+$/, "");
+  return plain && `${plain.charAt(0).toUpperCase()}${plain.slice(1)} (reported as happening only at times).`;
+}
+
 /** A light fixed to the outside of one unit is neither clearly common lighting nor clearly the owner's. */
 export const isUnitExteriorLight = (message: string) => UNIT_EXTERIOR_LIGHT.test(fold(message));

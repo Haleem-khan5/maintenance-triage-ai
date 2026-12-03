@@ -20,6 +20,8 @@ export type WorkItemFacts = {
   component: Component;
   urgency: Urgency;
   urgencyReason: string;
+  /** The only ground for this emergency is a reading no one has confirmed, so nothing is dispatched yet. */
+  dispatchHeld?: boolean;
   responsibility: Responsibility;
   responsibilityReason: string;
   estimates: EstimateFact[];

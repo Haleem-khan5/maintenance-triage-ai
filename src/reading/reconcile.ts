@@ -5,8 +5,8 @@
 import type { Analysis, Extraction, Flag } from "../domain/extraction";
 import { COMPONENT_TRADE, EMERGENCY_HAZARDS, MAX_MESSAGE_CHARS, type Hazard } from "../domain/taxonomy";
 import { fold } from "../domain/text";
-import { containsInstructions, readWithRules, withoutInstructions } from "./keywords";
-import { addressesTheSystem, checkHazards, isUnitExteriorLight } from "./message-checks";
+import { containsInstructions, mentionsDefect, readWithRules, withoutInstructions } from "./keywords";
+import { addressesTheSystem, checkHazards, describeAsIntermittent, isUnitExteriorLight } from "./message-checks";
 import type { LlmResult } from "./model-client";
 
 const squash = (s: string) =>
@@ -77,11 +77,23 @@ function crossCheck(message: string, m: Extraction, keywords: Extraction, flag: 
   if (bothNameATrade && keywords.category !== m.category && m.confidence !== "high") {
     flag("category_disagreement", `Model says ${m.category}; keywords say ${keywords.category}.`);
   }
-  if (m.confidence === "low") flag("low_confidence", "The model was not confident about this reading.");
+  if (m.confidence === "low" && !isPlainlyRouted(message, m, keywords)) {
+    flag("low_confidence", "The model was not confident about this reading.");
+  }
   // Both labels push a report to "low", so the wording has to say so too. A defect stays at least normal.
   result.informational_only = m.informational_only && keywords.informational_only;
   result.cosmetic_only = m.cosmetic_only && keywords.cosmetic_only;
   return result;
+}
+
+/**
+ * A message for another department needs no person when model and keywords name the same destination and
+ * nothing in it points to a repair. Models report low confidence on such messages as a matter of course.
+ */
+function isPlainlyRouted(message: string, m: Extraction, keywords: Extraction) {
+  if (m.request_type === "maintenance" || m.request_type === "other") return false;
+  const nothingElse = !m.hazards.length && !keywords.hazards.length && !m.multiple_issues && m.resolution === "none";
+  return m.request_type === keywords.request_type && nothingElse && !mentionsDefect(message);
 }
 
 /** Fills what the model left open, from its own other answers first and keywords second. */
@@ -89,7 +101,7 @@ function fillGaps(result: Analysis, keywords: Extraction, flag: AddFlag) {
   if (result.component === "unknown" && result.confidence !== "high") result.component = keywords.component;
 
   // Models tend to answer "other" both for departmental questions and for real problems.
-  const namesAProblem = result.component !== "unknown" || result.category !== "unknown";
+  const namesAProblem = result.component !== "unknown" || result.category !== "unknown" || result.hazards.length > 0;
   const departmental = keywords.request_type !== "other" && keywords.request_type !== "maintenance";
   if (result.request_type === "other" && (departmental || (keywords.request_type === "maintenance" && namesAProblem))) {
     result.request_type = keywords.request_type;
@@ -124,6 +136,9 @@ function settleHazards(message: string, result: Analysis, keywords: Extraction, 
   const checked = checkHazards(message, result.hazards);
   result.hazards = checked.hazards;
   for (const f of checked.flags) flag(f.code, f.message);
+  if (checked.flags.some((f) => f.code === "intermittent_leak")) {
+    result.summary_en = describeAsIntermittent(result.summary_en);
+  }
 
   // A message that gives orders gets no benefit of the doubt: a hazard counts only if the plain wording,
   // with the orders removed, shows it too. A person is told what was held back.
@@ -139,14 +154,24 @@ function settleHazards(message: string, result: Analysis, keywords: Extraction, 
       );
     }
   }
-  // "Active damage" is the model's loosest call. Where it still counts, it stays an emergency (it may be
-  // right), but if the wording shows no emergency by itself a person looks before anything is dispatched.
-  const claimsDamage = result.hazards.some((h) => h.type === "active_property_damage");
-  if (result.source === "llm" && claimsDamage && !keywords.hazards.some((h) => isEmergency(h.type))) {
+  if (result.source === "llm") doubtDamage(result, keywords, flag);
+}
+
+/**
+ * "Active damage" is the model's loosest call. Where the wording shows no emergency by itself, the item stays
+ * an emergency (it may be right). If nothing but that claim makes it one, dispatch waits for a person.
+ */
+function doubtDamage(result: Analysis, keywords: Extraction, flag: AddFlag) {
+  const emergencies = result.hazards.filter((h) => isEmergency(h.type));
+  const claimsDamage = emergencies.some((h) => h.type === "active_property_damage");
+  if (!claimsDamage || keywords.hazards.some((h) => isEmergency(h.type))) return;
+  if (emergencies.every((h) => h.type === "active_property_damage")) {
     flag(
-      "unconfirmed_damage",
-      "Only the model reads this as damage still getting worse. Confirm that before dispatching.",
+      "emergency_on_hold",
+      "Only the model reads this as damage still getting worse. Dispatch is on hold: if it is, override urgency to Emergency; if not, set the correct urgency.",
     );
+  } else {
+    flag("unconfirmed_damage", "Only the model reads this as damage still getting worse. Confirm that.");
   }
 }
 

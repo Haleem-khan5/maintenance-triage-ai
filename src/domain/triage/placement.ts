@@ -11,6 +11,8 @@ import type { Correction, LinkType } from "./types";
 export type BoardItem = { id: string; facts: WorkItemFacts; open: OpenItem };
 export type Placement = { item: BoardItem | null; linkType: LinkType; linkReason: string };
 
+const isHeld = (a: Assessment) => a.flags.some((f) => f.code === "emergency_on_hold");
+
 const combine = (a: Responsibility, b: Responsibility): Responsibility => (a === b ? a : "unclear");
 
 export class WorkItemBoard {
@@ -172,6 +174,7 @@ export class WorkItemBoard {
         component: reading.component,
         urgency: a.urgency.urgency,
         urgencyReason: a.urgency.reason,
+        dispatchHeld: isHeld(a),
         responsibility: kind === "maintenance" ? a.responsibility.value : "not_applicable",
         responsibilityReason: a.responsibility.reason,
         estimates: [],
@@ -221,6 +224,11 @@ export class WorkItemBoard {
     if (escalates) {
       facts.urgency = a.urgency.urgency;
       facts.urgencyReason = `Raised by ${request.id}. ${a.urgency.reason}`;
+    }
+    // A confirmed emergency from any message releases the hold; a doubtful one that raises the item sets it.
+    if (a.urgency.urgency === "emergency") {
+      if (!isHeld(a)) facts.dispatchHeld = false;
+      else if (escalates) facts.dispatchHeld = true;
     }
     if (facts.component === "unknown" && reading.component !== "unknown") {
       // The follow-up identifies what failed, so ownership can now be read from it.

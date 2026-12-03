@@ -84,7 +84,7 @@ function decideApproval(
       limitUnknownOnly: false,
     };
   }
-  return approvalFor({
+  const approval = approvalFor({
     responsibility: facts.responsibility,
     urgency: facts.urgency,
     associationKnown,
@@ -93,6 +93,13 @@ function decideApproval(
     estimateConflict: estimate.conflict,
     limitCents: association?.managerLimitCents ?? null,
   });
+  if (!facts.dispatchHeld || approval.path !== "emergency_dispatch") return approval;
+  return {
+    path: "needs_human_review",
+    reason: "Emergency not yet confirmed: override urgency to Emergency to allow dispatch, or set the correct urgency.",
+    boardRequiredAboveCap: false,
+    limitUnknownOnly: false,
+  };
 }
 
 /** Problems that must be fixed, not merely acknowledged, before anything can be approved. */

@@ -115,6 +115,15 @@ Loading and rules (code written by Claude Code against synthetic data):
     from the wording.
 35. **Ordinary requests were called injected instructions** ("please send a plumber"), which also blocks closures.
     The model's opinion now counts only when the message speaks to the system.
+36. **The title of that rain leak still said "active"** after its urgency was corrected, because titles come from
+    the model's summary. The summary of an occasional leak is now reworded.
+37. **The keyword fallback rated a sounding carbon monoxide alarm "low"** and not as maintenance. Found on the
+    made-up month in `fixtures/dummy_month/`. The keyword reader, which also checks the model, now treats it as a
+    life danger.
+38. **Clearly typed billing, architectural and similar messages all needed a person**, because the model reports low
+    confidence on them. Found by reading the made-up month's results; it affected the official output too.
+39. **A fence blown down was an emergency cleared for dispatch** (flagged), on the model's "active damage" claim
+    alone. Such a dispatch now waits for a person to confirm it.
 
 These fixes were applied to the saved readings; the 36 messages were not sent again. The prompt is the one that
 produced those readings. The output schema has since gained one hazard value, `exposed_wiring`, which today is
@@ -135,7 +144,8 @@ how it was found, and what changed._
 
 ## Not verified
 
-- Accuracy on messages other than these 36. The fixes above were written after seeing them.
+- Accuracy on new messages. The fixes above were written after seeing the 36 official messages and the 26 made-up
+  ones in `fixtures/dummy_month/`, which the same AI wrote along with their expected answers.
 - A second model pass: results may differ if the messages are sent again.
 - The reorganisation was checked with the keyword reader, saved readings and stand-in models, not new model calls.
 - The current prompt on the synthetic messages other than the five that were re-run.
