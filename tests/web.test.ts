@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { filterQuery, itemHref, parseFilter } from "../src/web/filters";
-import { nextStep } from "../src/web/format";
+import { nextStep, waiting } from "../src/web/format";
 
 describe("queue links", () => {
   it("keeps valid filters and drops unknown values", () => {
@@ -50,5 +50,20 @@ describe("next step label", () => {
     expect(label({})).toBe("Check flags, then approve");
     expect(label({ approval: { path: "board" } })).toBe("Get board approval");
     expect(label({ approval: { path: "needs_human_review" }, estimateCents: null as never })).toBe("Add an estimate");
+  });
+});
+
+describe("how long an item has waited", () => {
+  it("counts Pacific calendar days up to the processing date", () => {
+    // 5 October 01:55 UTC is still the evening of the 4th in California.
+    expect(waiting("needs_review", "2026-10-05T01:55:00Z")).toBe("waiting 28 days");
+    expect(waiting("open", "2026-10-31T19:00:00Z")).toBe("waiting 1 day");
+    expect(waiting("open", "2026-11-01T19:00:00Z")).toBe("received today");
+  });
+  it("says nothing when the item is finished or the date is unusable", () => {
+    expect(waiting("closed", "2026-10-01T19:00:00Z")).toBeNull();
+    expect(waiting("approved", "2026-10-01T19:00:00Z")).toBeNull();
+    expect(waiting("open", null)).toBeNull();
+    expect(waiting("open", "2026-11-05T19:00:00Z")).toBeNull();
   });
 });
