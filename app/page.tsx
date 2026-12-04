@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { URGENCIES } from "../src/domain/taxonomy";
 import { itemHref, parseFilter, queueHref, type QueueFilter, type StatusFilter } from "../src/web/filters";
-import { mainReason, nextStep, when, words } from "../src/web/format";
+import { mainReason, nextStep, waiting, when, words } from "../src/web/format";
 import { counts, queue, reference, type ItemRow } from "../src/web/queries";
 import { QueueFilters } from "./components/QueueFilters";
 
@@ -26,6 +26,7 @@ function Row({ item, filter }: { item: ItemRow; filter: QueueFilter }) {
   const { id, facts, decision: d, opened_at } = item;
   const step = nextStep(d);
   const reason = mainReason(d);
+  const age = waiting(d.status, opened_at);
   return (
     <li>
       <Link href={itemHref(id, filter)} className={`row item-row u-${d.urgency}`}>
@@ -33,6 +34,12 @@ function Row({ item, filter }: { item: ItemRow; filter: QueueFilter }) {
           <span className="title">{facts.title || id}</span>
           <span className="meta">
             {d.kind === "routing_review" ? "routing check" : words(d.category)} · {when(opened_at)}
+            {age && (
+              <>
+                {" "}
+                · <b className="nowrap">{age}</b>
+              </>
+            )}
             {facts.requestIds.length > 1 && (
               <>
                 {" "}

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   ["/", "Work queue", "Queue"],
+  ["/why", "Why a person", "Why"],
   ["/messages", "All messages", "Messages"],
   ["/outbox", "Replies & alerts", "Outbox"],
   ["/data", "Data problems", "Data"],

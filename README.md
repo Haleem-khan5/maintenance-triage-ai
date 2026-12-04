@@ -3,7 +3,7 @@
 HOA Simplified AI Engineer case study, **Option A**. Turns a month of homeowner messages into a triaged, routed
 work queue, processed as of **2026-11-01**, with a web app for the property manager.
 
-Live app: not deployed yet
+Live app: https://maintenance-triage-ai.vercel.app (reviewer login supplied with the submission)
 
 > **Status.** Run on the official Option A files (`shared/` and the Option A folder; Option B is not used and its
 > folder is skipped). The raw files were not edited. The result is [`triage_output.csv`](triage_output.csv): 36
@@ -83,8 +83,10 @@ pass; see [AI use](AI_USE.md#about-the-git-history).
    and the safety cross-check.
 3. **Decide** (`src/domain`): code, not the model, decides urgency, responsibility, linking, vendor eligibility and
    approval. An independent check re-tests the results before anything is saved.
-4. **Act** (`app`): a queue sorted by urgency, item detail with a reason for every decision, approve, override and
+4. **Act** (`app`): a queue sorted by urgency that shows how long each unfinished item has waited, item detail with a reason for every decision, approve, override and
    close with who and when, corrections for wrong grouping or type, and a record of replies and manager notices.
+   **Why a person** (`/why`) groups unfinished items by what would resolve them (a missing limit, estimate or insured
+   vendor, or a judgement call) and counts those that would be ready for approval once the missing data arrived.
 
 ## Input files
 

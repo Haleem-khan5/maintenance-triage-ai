@@ -31,7 +31,8 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "deploy:check": "tsx scripts/deploy-check.ts",
     "app:real": "bash scripts/app.sh --real",
-    "app:dummy": "bash scripts/app.sh --dummy"
+    "app:dummy": "bash scripts/app.sh --dummy",
+    "app:hosted": "next build && next start -H 127.0.0.1 -p 3107"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",
