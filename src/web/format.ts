@@ -1,4 +1,17 @@
+import { AS_OF } from "../domain/taxonomy";
+
 export const words = (s: string) => s.replace(/_/g, " ");
+
+const pacificDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" });
+
+/** How long an unfinished item has waited, counted in Pacific calendar days up to the processing date. */
+export function waiting(status: string, openedAt: Date | string | null): string | null {
+  if (status === "closed" || status === "approved" || !openedAt) return null;
+  const days = Math.round((Date.parse(AS_OF) - Date.parse(pacificDay.format(new Date(openedAt)))) / 86_400_000);
+  if (days < 0) return null;
+  if (days === 0) return "received today";
+  return `waiting ${days} day${days === 1 ? "" : "s"}`;
+}
 export const when = (d: Date | string | null) =>
   d
     ? new Intl.DateTimeFormat("en-US", {
