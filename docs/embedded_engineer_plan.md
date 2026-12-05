@@ -1,7 +1,7 @@
 # Embedded with the maintenance team
 
 ## First two weeks: what I want to learn
-- **Follow real work.** Sit with the manager and front desk through intake, dispatch, approval and close-out. Where do requests get lost, and what lives only in someone's head?
+- **Follow real work.** Sit with the manager and front desk through intake, dispatch, approval and close-out. Where do requests get lost, and what lives only in someone's head? If requirements or pain points have already been gathered, we start from those, confirm them against what I see, fix the most painful first, and improve the system gradually.
 - **Test my rules against theirs.** Review a sample of queue decisions together. Every override is either a bug, a missing rule or bad data; I want to know which.
 - **Emergencies and after hours.** Who is called, how fast, by what channel? Today the queue notifies nobody.
 - **How work really ends.** Who confirms completion, how long vendors take to respond, and how often "fixed" is not fixed.
