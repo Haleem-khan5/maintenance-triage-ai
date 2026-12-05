@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { notifications } from "../../src/web/queries";
 import { Notices } from "../components/Notices";
 
@@ -18,7 +17,7 @@ export default async function Outbox() {
         <p className="empty">Nothing to send.</p>
       ) : (
         <div className="notices">
-          <Notices notices={all} actor={(await cookies()).get("actor")?.value ?? ""} showItem />
+          <Notices notices={all} showItem />
         </div>
       )}
     </>

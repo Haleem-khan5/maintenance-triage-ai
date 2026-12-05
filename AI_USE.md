@@ -16,6 +16,11 @@ parts. **The branches, commits and merges do not record the order in which the w
 not separate code reviews, and the timestamps are from when they were created. The corrections listed below are
 the record of how the work changed.
 
+## How I worked
+
+I planned the work with Claude Code and gave it instructions on what to build, on the architecture and code
+standards, and on the design. I asked it to test the result, and I also tested some things myself.
+
 ## What the author decided
 
 - Chose Option A and OpenAI as the runtime model.
@@ -38,6 +43,9 @@ Where I rejected or corrected what Claude Code produced. Claude Code made the re
    items were grouped by urgency, each with a next step.
 4. **The vendor dropdown covered its own field.** I found this in a screenshot and asked for the pages to be checked
    visually. Eligible vendors became selectable cards, and other layout faults found in that check were fixed.
+5. **One typed name filled in everywhere.** Testing the live replies and alerts page, I marked one notice as sent
+   and saw my name prefilled on all the others. With a shared reviewer login this could record the wrong person, so
+   the app no longer remembers or prefills names. I also had my test mark removed from the live database.
 
 ## Corrections to AI output
 
