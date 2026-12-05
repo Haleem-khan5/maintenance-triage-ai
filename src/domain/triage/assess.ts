@@ -27,6 +27,8 @@ export type Assessment = {
 // Midnight Pacific at the end of the processing date, expressed in UTC.
 const END_OF_AS_OF = `${AS_OF.slice(0, 8)}02T08`;
 const label = (value: string) => value.replace(/_/g, " ");
+// A model sometimes returns its quote already wrapped in quotation marks.
+const unquoted = (value: string) => value.trim().replace(/^["“«]+(.*?)["”»]+$/s, "$1");
 
 export function assessMessage(
   request: RequestInput,
@@ -55,7 +57,7 @@ export function assessMessage(
         urgency: "low" as Urgency,
         reason: resolved ? "Reports that the problem is over." : "Not a maintenance request.",
       };
-  const quotes = reading.hazards.map((h) => `"${h.evidence}"`).join(", ");
+  const quotes = reading.hazards.map((h) => `"${unquoted(h.evidence)}"`).join(", ");
   if (quotes && isActiveMaintenance) urgency.reason += ` Quoted: ${quotes}.`;
 
   const responsibility =
