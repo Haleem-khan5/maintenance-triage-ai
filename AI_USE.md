@@ -1,8 +1,5 @@
 # AI use
 
-> **Draft. Before submitting:** the author must review this, add their own checks and corrections, and be able
-> to explain the code line by line.
-
 ## Tools
 
 | Tool | Used for |
@@ -27,10 +24,25 @@ the record of how the work changed.
 The "Why a person" page was proposed by Claude Code after the author asked how the submission could stand out; the
 author approved it and Claude Code wrote it.
 
+## The author's own checks and corrections
+
+Where I rejected or corrected what Claude Code produced. Claude Code made the resulting changes.
+
+1. **The first web design wasted space.** From a screenshot, I saw that the header and filters filled the screen
+   before any work item appeared. I asked for a compact, responsive layout, and the pages were redesigned.
+2. **Re-running every message was unnecessary.** After the first run with the real model on synthetic data, Claude
+   Code proposed fixes followed by a new run of all 36 messages. I rejected the full run and limited new model calls
+   to the messages that had gone wrong. Only those five were sent again.
+3. **The queue was still hard to use.** I questioned the line "27 items, most urgent first" under the filters and
+   asked for easier navigation and clearer buttons. The redundant line was hidden, status filters became tabs, and
+   items were grouped by urgency, each with a next step.
+4. **The vendor dropdown covered its own field.** I found this in a screenshot and asked for the pages to be checked
+   visually. Eligible vendors became selectable cards, and other layout faults found in that check were fixed.
+
 ## Corrections to AI output
 
-**Who found these:** Claude Code (except where an item says otherwise), checking its own output during the build (by running it on made-up sample
-data, or rereading the code). They are not corrections made by the author. The author's belong in the next section.
+**Who found these:** Claude Code, checking its own output during the build (by running it on made-up sample data,
+or rereading the code), except where an item says otherwise. The author's corrections are in the section above.
 
 1. **Spanish "cerca" read as "fence".** The keyword reader treated *cayendo cerca del panel* (falling **near** the
    panel) as fencing, so a leak by an electrical panel was assigned the fencing trade. Now only *la cerca* /
@@ -58,9 +70,7 @@ data, or rereading the code). They are not corrections made by the author. The a
     "Demo" produced 91 false warnings. Words common to many names are now ignored.
 12. **"Msg #" not recognised** as a request id by the new column matcher. Alias added.
 
-13. **The first web design wasted space.** The author pointed out, from a screenshot, that the header and filters
-    filled the screen before any work item appeared, and asked for a compact, responsive layout. The pages were
-    redesigned. (Raised by the author; fixed by Claude Code.)
+13. **The first web design wasted space.** Raised by the author; see item 1 in the section above.
 14. **A refused action could erase the typed note.** The forms used React's form `action`, which empties fields
     after submitting. Typed text is now cleared only after a successful save.
 
@@ -132,11 +142,6 @@ These fixes were applied to the saved readings; the 36 messages were not sent ag
 produced those readings. The output schema has since gained one hazard value, `exposed_wiring`, which today is
 found by the keyword check. Running the pipeline on a fresh database sends the messages again, and the model's
 readings, and so some decisions or flags, may differ from the committed output.
-
-## The author's own checks and corrections
-
-_To be filled in by the author after running on the real data. For each: what the AI produced, what was wrong,
-how it was found, and what changed._
 
 ## Design choices that limit AI risk
 
