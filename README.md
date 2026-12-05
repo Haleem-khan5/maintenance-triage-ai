@@ -5,12 +5,19 @@ work queue, processed as of **2026-11-01**, with a web app for the property mana
 
 Live app: https://maintenance-triage-ai.vercel.app (reviewer login supplied with the submission)
 
-> **Status.** Run on the official Option A files (`shared/` and the Option A folder; Option B is not used and its
-> folder is skipped). The raw files were not edited. The result is [`triage_output.csv`](triage_output.csv): 36
-> requests, 27 work items, 26 rows flagged for a person. Messages were read once by `gpt-4o-mini`; none fell back
-> to the keyword reader. The first pass showed wrong decisions, which were fixed with general rules in code and
-> re-applied to the **same saved readings** (see [AI use](AI_USE.md)). Because those rules were written after seeing
-> these messages, this output is not evidence of accuracy on new ones.
+## Results on the official files
+
+| | |
+|---|---|
+| Requests triaged | 36, read by `gpt-4o-mini` and decided by rules in code |
+| Work items | 27: 25 open and 2 closed |
+| Open items by urgency | 3 emergency, 8 high, 12 normal, 2 low |
+| Open items by status | 3 ready for approval, 22 needing human review |
+| Rows flagged for a person | 26, each with its reason |
+| Data problems logged | 23 |
+
+The output is [`triage_output.csv`](triage_output.csv). Only `shared/` and the Option A folder are used, and the raw
+files are not edited.
 
 ## Contents
 
@@ -57,7 +64,7 @@ This creates or upgrades the tables, loads the files, writes `docs/data_problems
 | `npm run app:real` | Starts the app on the local database holding the official data |
 | `npm run check` | Formatting, lint, types and tests |
 | `npm run test:all` | Tests including the database tests, on a local throwaway database |
-| `npm run deploy:check` | Lists what is still missing before submitting |
+| `npm run deploy:check` | Checks the repository, the hosted database and the required files |
 | `npm run rebuild` | Re-applies the rules to saved readings **without calling OpenAI** |
 | `npm run data-report` | Writes the data problem log to Markdown |
 
@@ -72,8 +79,7 @@ The database tests **drop the `public` schema** of `TEST_DATABASE_URL`. Never po
 | `feature/*` | One branch per module or change, started from `development` |
 
 A change goes `feature/*` → `development` → `main`, each merge kept as a merge commit. CI runs on pushes to
-`development` and `main` and on pull requests. The first set of module branches was split from finished code in one
-pass; see [AI use](AI_USE.md#about-the-git-history).
+`development` and `main` and on pull requests.
 
 ## What it does
 
@@ -83,8 +89,9 @@ pass; see [AI use](AI_USE.md#about-the-git-history).
    and the safety cross-check.
 3. **Decide** (`src/domain`): code, not the model, decides urgency, responsibility, linking, vendor eligibility and
    approval. An independent check re-tests the results before anything is saved.
-4. **Act** (`app`): a queue sorted by urgency that shows how long each unfinished item has waited, item detail with a reason for every decision, approve, override and
-   close with who and when, corrections for wrong grouping or type, and a record of replies and manager notices.
+4. **Act** (`app`): a queue sorted by urgency that shows how long each unfinished item has waited, item detail with
+   a reason for every decision and each message's warnings, approve, override and close with who and when,
+   corrections for wrong grouping or type, and a record of replies and manager notices.
    **Why a person** (`/why`) groups unfinished items by what would resolve them (a missing limit, estimate or insured
    vendor, or a judgement call) and counts those that would be ready for approval once the missing data arrived.
 
@@ -145,6 +152,10 @@ logged. Cell values are never used to guess a column. To settle a name by hand, 
     still getting worse, and the wording does not show it, the item stays an emergency but dispatch waits until a
     person confirms it (by overriding urgency). This can delay a real emergency, which is why it applies to nothing
     else.
+18. A light on one unit's porch, patio or balcony has `unclear` responsibility.
+19. A problem the message places in a shared area belongs to the association, even if the exact part is not named.
+20. Exposed wiring is `high` urgency.
+21. A vendor holding only water-damage restoration never matches plumbing or roofing.
 
 ## Data problems found
 
@@ -180,12 +191,9 @@ earlier than their neighbours), so linking uses received time; one message carri
 | R030, open box with exposed wires | High, flagged, landscaping | The only estimate is from an electrician (`TBD`), so confirm the trade |
 | R010 and R031, gate remote | Injection ignored; closed by R031 | R031 says a new battery fixed it. The model labelled the remote as a pool gate |
 
-Further rules added to the assumptions above: a light on one unit's porch, patio or balcony is `unclear`; a problem
-the message places in a shared area belongs to the association even if the exact part is not named; exposed wiring
-is high; a vendor holding only water-damage restoration never matches plumbing or roofing.
-
 ## Known limitations
 
+- **Accuracy on new messages is not proven.** The rules were refined against these 36 messages.
 - A message routed to another department without a work item cannot be corrected from the app. It rests on the
   model and keyword check agreeing.
 - **Nothing is sent.** Owner replies and emergency notices are written and tracked, but sending needs a messaging
