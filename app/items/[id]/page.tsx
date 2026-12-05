@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { STATUS_LABEL } from "../../../src/web/format";
 import { parseFilter } from "../../../src/web/filters";
@@ -28,7 +27,6 @@ export default async function ItemPage({ params, searchParams }: Props) {
   const { item, messages, reference, notifications } = detail;
   const decision = item.decision;
   const association = reference.associations.find((a) => a.code === decision.associationCode);
-  const actor = (await cookies()).get("actor")?.value ?? "";
 
   return (
     <>
@@ -52,14 +50,14 @@ export default async function ItemPage({ params, searchParams }: Props) {
             <section className="panel">
               <h2>Replies and alerts</h2>
               <p className="muted">This app does not send them.</p>
-              <Notices notices={notifications} actor={actor} />
+              <Notices notices={notifications} />
             </section>
           )}
         </div>
 
         <aside className="panel detail-side" id="actions">
           <ActionsPanel
-            common={{ workItemId: item.id, signature: decision.signature, actor }}
+            common={{ workItemId: item.id, signature: decision.signature }}
             closed={decision.status === "closed"}
             approve={approveProps(detail)}
             options={overrideOptions(reference)}
