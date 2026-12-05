@@ -8,7 +8,7 @@ import { submitSent, type ActionState } from "../actions";
 
 const TITLE = { owner_reply: "Reply to the owner", manager_emergency: "Emergency notice to the manager" };
 
-function Notice({ notice, actor, showItem }: { notice: Notification; actor: string; showItem: boolean }) {
+function Notice({ notice, showItem }: { notice: Notification; showItem: boolean }) {
   const [state, submit, pending] = useActionState<ActionState, FormData>(submitSent, {});
   const waiting = notice.status === "not_sent";
   return (
@@ -43,7 +43,7 @@ function Notice({ notice, actor, showItem }: { notice: Notification; actor: stri
             placeholder="Your name"
             required
             minLength={2}
-            defaultValue={actor}
+            autoComplete="off"
           />
           <button className="button ghost" disabled={pending}>
             I sent this myself
@@ -63,19 +63,11 @@ function Notice({ notice, actor, showItem }: { notice: Notification; actor: stri
   );
 }
 
-export function Notices({
-  notices,
-  actor,
-  showItem = false,
-}: {
-  notices: Notification[];
-  actor: string;
-  showItem?: boolean;
-}) {
+export function Notices({ notices, showItem = false }: { notices: Notification[]; showItem?: boolean }) {
   return (
     <>
       {notices.map((n) => (
-        <Notice key={n.id} notice={n} actor={actor} showItem={showItem} />
+        <Notice key={n.id} notice={n} showItem={showItem} />
       ))}
     </>
   );

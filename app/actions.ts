@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { applyCorrection, type CorrectionInput } from "../src/services/manager-corrections";
 import { markSent } from "../src/services/notifications";
@@ -38,14 +38,11 @@ export async function submitAction(_: ActionState, form: FormData): Promise<Acti
     console.error(err);
     return { error: "Something went wrong and nothing was saved." };
   }
-  (await cookies()).set("actor", input.actor.trim(), { maxAge: 60 * 60 * 24 * 30, sameSite: "strict" });
   revalidatePath("/", "layout");
   return { done: "Saved and recorded in the history." };
 }
 
 const signedIn = async () => checkAuth((await headers()).get("authorization")) === "ok";
-const remember = async (actor: string) =>
-  (await cookies()).set("actor", actor.trim(), { maxAge: 60 * 60 * 24 * 30, sameSite: "strict" });
 
 export async function submitCorrection(_: ActionState, form: FormData): Promise<ActionState> {
   if (!(await signedIn())) return { error: "Sign in required." };
@@ -72,7 +69,6 @@ export async function submitCorrection(_: ActionState, form: FormData): Promise<
     console.error(err);
     return { error: "Something went wrong and nothing was saved." };
   }
-  await remember(base.actor);
   revalidatePath("/", "layout");
   // The message may now live on a different item, and this one may no longer exist.
   if (now !== base.workItemId) redirect(now ? `/items/${encodeURIComponent(now)}` : "/messages");
@@ -88,7 +84,6 @@ export async function submitSent(_: ActionState, form: FormData): Promise<Action
   if (actor.length < 2) return { error: "Enter your name." };
   if (!Number.isSafeInteger(id) || !(await markSent(db(), id, actor)))
     return { error: "Already marked, or no longer needed. Reload the page." };
-  await remember(actor);
   revalidatePath("/", "layout");
   return { done: "Recorded." };
 }

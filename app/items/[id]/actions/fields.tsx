@@ -4,7 +4,7 @@
 import { startTransition, type FormEvent } from "react";
 import type { ActionState } from "../../../actions";
 
-export type Common = { workItemId: string; signature: string; actor: string };
+export type Common = { workItemId: string; signature: string };
 
 /** Submitted by hand: with action={...} React empties the form, so a refusal would lose the typed note. */
 export const submitKeepingInput = (submit: (data: FormData) => void) => (event: FormEvent<HTMLFormElement>) => {
@@ -18,16 +18,10 @@ export function Identity({ common }: { common: Common }) {
     <>
       <input type="hidden" name="workItemId" value={common.workItemId} />
       <input type="hidden" name="signature" value={common.signature} />
+      {/* Never prefilled: the reviewer login is shared, so a remembered name could record the wrong person. */}
       <label>
         Your name
-        <input
-          name="actor"
-          required
-          minLength={2}
-          defaultValue={common.actor}
-          autoComplete="name"
-          placeholder="Recorded with this action"
-        />
+        <input name="actor" required minLength={2} autoComplete="off" placeholder="Recorded with this action" />
       </label>
     </>
   );
