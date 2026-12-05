@@ -47,7 +47,7 @@ export default async function ItemPage({ params, searchParams }: Props) {
         <div className="detail-main">
           <ReviewReasons decision={decision} />
           <DecisionFacts facts={decisionFacts(detail, association)} estimates={item.facts.estimates} />
-          <Messages messages={messages} />
+          <Messages messages={messages} item={decision} />
           {notifications.length > 0 && (
             <section className="panel">
               <h2>Replies and alerts</h2>

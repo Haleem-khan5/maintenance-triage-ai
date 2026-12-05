@@ -189,3 +189,13 @@ describe("routing and association", () => {
     expect(run([r]).row(r).associationCode).toBe("BBB");
   });
 });
+
+describe("quoted evidence", () => {
+  it("is wrapped in one pair of quotation marks even when the model adds its own", () => {
+    const r = request("There is a strong smell of gas by the pool area");
+    const hazards = [{ type: "gas" as const, evidence: '"strong smell of gas"' }];
+    const reason = run([r], { model: { [r.id]: extraction({ hazards }) } }).row(r).urgencyReason;
+    expect(reason).toContain('Quoted: "strong smell of gas".');
+    expect(reason).not.toContain('""');
+  });
+});

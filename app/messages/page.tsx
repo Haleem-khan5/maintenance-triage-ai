@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ROUTES, type RequestType } from "../../src/domain/taxonomy";
 import { SHORT_STATUS, when, words } from "../../src/web/format";
 import { allMessages } from "../../src/web/queries";
+import { Warnings } from "../components/Warnings";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,8 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                   {when(r.received_at)} · {words(r.decision.requestType)}
                 </span>
                 <div>{r.message || "(empty message)"}</div>
+                {/* Items waiting for review already list these on their own page. */}
+                {r.item_status !== "needs_review" && <Warnings reasons={r.decision.reviewReasons} />}
               </td>
               <td data-label="Send to">{words(r.decision.routeTo)}</td>
               <td data-label="Item">
