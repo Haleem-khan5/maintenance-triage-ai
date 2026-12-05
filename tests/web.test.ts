@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { filterQuery, itemHref, parseFilter } from "../src/web/filters";
-import { nextStep, waiting } from "../src/web/format";
+import { nextStep, unshownWarnings, waiting } from "../src/web/format";
 
 describe("queue links", () => {
   it("keeps valid filters and drops unknown values", () => {
@@ -65,5 +65,22 @@ describe("how long an item has waited", () => {
     expect(waiting("approved", "2026-10-01T19:00:00Z")).toBeNull();
     expect(waiting("open", null)).toBeNull();
     expect(waiting("open", "2026-11-05T19:00:00Z")).toBeNull();
+  });
+});
+
+describe("warnings beside a message", () => {
+  const ignored = "The message contains instructions aimed at the system. They were ignored.";
+  it("keeps them visible once the item is closed", () => {
+    expect(unshownWarnings("R1", [ignored], { status: "closed", blockers: [], flags: [] })).toEqual([ignored]);
+  });
+  it("does not repeat what the review panel already says", () => {
+    const item = {
+      status: "needs_review",
+      blockers: ["No usable estimate yet."],
+      flags: [{ message: `R1: ${ignored}` }],
+    };
+    expect(unshownWarnings("R1", [ignored, "No usable estimate yet.", "Something else."], item)).toEqual([
+      "Something else.",
+    ]);
   });
 });

@@ -137,6 +137,11 @@ Loading and rules (code written by Claude Code against synthetic data):
     confidence on them. Found by reading the made-up month's results; it affected the official output too.
 39. **A fence blown down was an emergency cleared for dispatch** (flagged), on the model's "active damage" claim
     alone. Such a dispatch now waits for a person to confirm it.
+40. **A closed item hid its message's warnings.** The page for R010 did not say that instructions in the message had
+    been ignored. Warnings now appear beside the original message, including on closed items. Found while checking
+    the released app.
+41. **Quotes were wrapped twice.** The model sometimes returns its evidence already quoted, so R009 and R013 showed
+    doubled quotation marks.
 
 These fixes were applied to the saved readings; the 36 messages were not sent again. The prompt is the one that
 produced those readings. The output schema has since gained one hazard value, `exposed_wiring`, which today is

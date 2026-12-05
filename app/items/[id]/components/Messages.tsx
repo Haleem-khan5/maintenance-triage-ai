@@ -1,10 +1,11 @@
 import type { RequestDecision } from "../../../../src/domain/triage/types";
-import { when, words } from "../../../../src/web/format";
+import { unshownWarnings, when, words } from "../../../../src/web/format";
 import type { ItemDetail } from "../../../../src/web/queries";
+import { Warnings } from "../../../components/Warnings";
 
 type Message = ItemDetail["messages"][number];
 
-export function Messages({ messages }: { messages: Message[] }) {
+export function Messages({ messages, item }: { messages: Message[]; item: ItemDetail["item"]["decision"] }) {
   return (
     <section className="panel">
       <h2>Original messages ({messages.length})</h2>
@@ -15,6 +16,7 @@ export function Messages({ messages }: { messages: Message[] }) {
           <blockquote>{m.message || "(empty message)"}</blockquote>
           {m.decision && (
             <>
+              <Warnings reasons={unshownWarnings(m.id, m.decision.reviewReasons, item)} />
               {m.decision.extraction.summary_en && <p>In English: {m.decision.extraction.summary_en}</p>}
               <p className="muted">
                 {words(m.decision.linkType)}: {m.decision.linkReason} Read by{" "}

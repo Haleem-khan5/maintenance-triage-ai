@@ -41,6 +41,17 @@ export const SHORT_STATUS: Record<string, string> = {
   closed: "Closed",
 };
 
+/** A message's warnings that the item's review panel is not already showing, such as those on a closed item. */
+export function unshownWarnings(
+  requestId: string,
+  reasons: string[],
+  item: { status: string; blockers: string[]; flags: { message: string }[] },
+): string[] {
+  if (item.status !== "needs_review") return reasons;
+  const shown = new Set([...item.blockers, ...item.flags.map((f) => f.message)]);
+  return reasons.filter((reason) => !shown.has(reason) && !shown.has(`${requestId}: ${reason}`));
+}
+
 /** The one thing a manager should know about a row: what blocks it, else the most specific warning. */
 export function mainReason(d: {
   status: string;

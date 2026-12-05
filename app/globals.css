@@ -727,6 +727,14 @@ button.wide {
 .message p {
   margin: 4px 0;
 }
+.warnings {
+  margin: 6px 0;
+  padding: 6px 10px 6px 28px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--high);
+  border-radius: 6px;
+  font-size: 13px;
+}
 blockquote {
   margin: 4px 0;
   padding: 6px 10px;

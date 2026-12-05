@@ -10,7 +10,9 @@
 
 ## Next two automations
 1. **Emergency intake and escalation.** Triage each message as it arrives, then page the on-call manager with the reading, its quote and eligible vendors; escalate if unacknowledged. *Why first:* delay here means injury or property damage, and a batch queue cannot meet it. A person still makes the call until the data earns more.
-2. **Vendor insurance and approval-data upkeep.** Request renewal certificates before they expire, capture them for human confirmation, and chase missing limits and estimates. *Why second:* "no eligible vendor" and "needs review" caused by stale data block automation no matter how well messages are read.
+2. **Vendor insurance and approval-data upkeep.** Request renewal certificates before they expire, capture them for human confirmation, and chase missing limits, estimates and vendor replies. *Why second:* "no eligible vendor" and "needs review" caused by stale data block automation no matter how well messages are read.
+
+Later, once audits support it: acknowledgements, status updates and the owner replies drafted today, sent to residents in their language, first with a manager's click. No automatic message promises a vendor, date or cost, or replaces a person in an emergency.
 
 ## How I will measure success
 | Measure | Target direction |
